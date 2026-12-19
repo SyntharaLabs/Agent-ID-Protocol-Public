@@ -1,0 +1,14 @@
+{
+  "name": "agentid-app",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "npx serve ."
+  },
+  "dependencies": {
+    "@solana/spl-token": "^0.3.11",
+    "@solana/web3.js": "^1.87.6",
+    "ioredis": "^5.9.2",
+    "rpc-websockets": "^7.9.0"
+  }
+}

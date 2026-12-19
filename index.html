@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgentID — AI Identity on X1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#06080e;--surface:#0b0e16;--surface-2:#10141f;--surface-3:#151926;
+  --border:rgba(255,255,255,.07);--border-hover:rgba(255,255,255,.14);
+  --text:#f0f2f7;--text-mid:#9ca3b8;--text-dim:#5a6178;
+  --accent:#7ab4ff;--accent-bright:#a8d4ff;
+  --green:#5eead4;--green-sub:rgba(94,234,212,.1);
+  --amber:#fbbf24;--amber-sub:rgba(251,191,36,.08);
+  --violet:#a78bfa;--violet-sub:rgba(167,139,250,.08);
+  --radius:14px;--radius-lg:22px;--radius-xl:28px;--radius-pill:99px;
+  --shadow:0 2px 8px rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.18);
+}
+html{background:var(--bg);font-size:15px}
+body{font-family:'Inter',system-ui,sans-serif;color:var(--text);line-height:1.55;
+  min-height:100vh;background:
+    radial-gradient(ellipse 55% 38% at 15% 0%,rgba(122,180,255,.05),transparent),
+    radial-gradient(ellipse 45% 30% at 85% 100%,rgba(94,234,212,.03),transparent),
+    var(--bg)}
+
+/* ── Nav ── */
+.nav{position:sticky;top:0;z-index:100;background:rgba(6,8,14,.82);
+  backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--border)}
+.nav-inner{max-width:1080px;margin:0 auto;padding:0 24px;height:52px;
+  display:flex;align-items:center;justify-content:space-between}
+.nav-brand{font-weight:800;font-size:.92rem;letter-spacing:-.04em}
+.nav-brand span{color:var(--accent)}
+.nav-tag{font-size:.58rem;font-weight:700;color:var(--text-dim);
+  letter-spacing:.07em;text-transform:uppercase;background:rgba(255,255,255,.04);
+  padding:5px 11px;border-radius:var(--radius-pill)}
+
+/* ── Hero ── */
+.hero{max-width:1080px;margin:0 auto;padding:52px 24px 40px;
+  display:grid;grid-template-columns:1fr 310px;gap:48px;align-items:center}
+.hero-copy{max-width:440px}
+.eyebrow{display:inline-flex;align-items:center;gap:6px;
+  font-size:.56rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--accent);background:rgba(122,180,255,.09);padding:5px 12px;
+  border-radius:var(--radius-pill);margin-bottom:16px}
+.eyebrow .dot{width:5px;height:5px;border-radius:50%;background:var(--accent);
+  box-shadow:0 0 6px rgba(122,180,255,.4)}
+h1{font-size:clamp(2rem,4vw,2.8rem);font-weight:800;letter-spacing:-.045em;
+  line-height:1.06;margin-bottom:12px}
+h1 .hl{background:linear-gradient(135deg,var(--accent),var(--green));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.lead{font-size:.82rem;color:var(--text-mid);margin-bottom:20px;line-height:1.6}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:11px 22px;
+  border-radius:var(--radius);font-size:.8rem;font-weight:700;
+  font-family:inherit;cursor:pointer;border:none;transition:all .15s}
+.btn-primary{background:linear-gradient(180deg,rgba(120,176,243,.92),rgba(79,125,190,.94));
+  color:#f7fbff;border:1px solid rgba(168,212,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 8px 22px rgba(74,116,178,.16)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 12px 26px rgba(74,116,178,.2)}
+.btn-ghost{background:transparent;color:var(--text-mid);border:1.5px solid var(--border)}
+.btn-ghost:hover{border-color:var(--border-hover);color:var(--text)}
+
+/* ── Preview Card (fixed aspect, real card image) ── */
+.preview{width:420px;max-width:100%;aspect-ratio:800/444;border-radius:var(--radius-xl);overflow:hidden;
+  border:1px solid var(--border);box-shadow:var(--shadow);flex-shrink:0;
+  display:flex;flex-direction:column;background:var(--surface)}
+.preview-bar{height:3px;background:linear-gradient(90deg,var(--accent),var(--violet),var(--green))}
+.preview-body{padding:14px;background:var(--surface);display:flex;flex-direction:column;gap:10px;flex:1}
+.pv-card-frame{flex:1;border:1px solid var(--border);border-radius:18px;overflow:hidden;
+  background:#0b0f17;display:flex;align-items:center;justify-content:center}
+.pv-card-img{width:100%;height:100%;object-fit:cover;display:block}
+.pv-caption{font-size:.56rem;color:var(--text-dim);text-align:center;
+  letter-spacing:.06em;text-transform:uppercase;font-weight:600}
+
+/* ── Flow Steps ── */
+.flow{border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+  background:var(--surface)}
+.flow-inner{max-width:1080px;margin:0 auto;padding:34px 24px;
+  display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+.fs{text-align:center;position:relative;padding:14px 18px}
+.fs:not(:last-child)::after{content:'';position:absolute;right:0;top:24%;height:52%;
+  width:1px;background:linear-gradient(180deg,transparent,var(--border),transparent)}
+.fs-num{width:28px;height:28px;border-radius:50%;margin:0 auto 9px;
+  background:rgba(122,180,255,.1);color:var(--accent);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.66rem;font-weight:800}
+.fs h3{font-size:.84rem;font-weight:700;margin-bottom:2px;letter-spacing:-.01em}
+.fs p{font-size:.72rem;color:var(--text-mid);line-height:1.45}
+
+/* ── Sections ── */
+.sec{max-width:1080px;margin:0 auto;padding:52px 24px 0}
+.sec-label{font-size:.56rem;font-weight:700;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.sec-title{font-size:clamp(1.25rem,2.6vw,1.65rem);font-weight:800;
+  letter-spacing:-.035em;margin-bottom:3px}
+.sec-desc{font-size:.78rem;color:var(--text-mid);line-height:1.55;margin-bottom:28px;max-width:380px}
+
+/* ── Connect Wallet ── */
+.connect{background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius-xl);overflow:hidden}
+.connect-grid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(280px,.88fr);gap:0;align-items:start}
+.connect-l{padding:32px 28px 24px 34px;
+  background:linear-gradient(135deg,rgba(122,180,255,.04),transparent 55%)}
+.connect-l h2{font-size:1.2rem;font-weight:800;letter-spacing:-.03em;margin-bottom:5px}
+.wallets{display:flex;flex-direction:column;gap:8px}
+.wi{display:flex;align-items:center;gap:12px;padding:12px 15px;
+  border-radius:var(--radius);border:1.5px solid var(--border);cursor:pointer;
+  transition:all .14s}
+.wi:hover{border-color:var(--border-hover);background:rgba(255,255,255,.02)}
+.wi.sel{border-color:var(--accent);background:rgba(122,180,255,.05)}
+.wi-icon{width:34px;height:34px;border-radius:9px;background:var(--surface-2);
+  border:1px solid var(--border);display:flex;align-items:center;
+  justify-content:center;font-size:.9rem;flex-shrink:0}
+.wi-name{font-size:.8rem;font-weight:600}
+.wi-desc{font-size:.6rem;color:var(--text-dim);margin-top:1px}
+.wi-check{margin-left:auto;width:16px;height:16px;border-radius:50%;
+  background:rgba(122,180,255,.1);border:1px solid rgba(122,180,255,.16);color:var(--accent-bright);display:none;align-items:center;
+  justify-content:center;font-size:.52rem;font-weight:800;flex-shrink:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.wi.sel .wi-check{display:flex}
+.connect-r{display:flex;align-items:stretch;justify-content:center;padding:28px;
+  border-left:1px solid var(--border);background:linear-gradient(180deg,rgba(255,255,255,.02),transparent)}
+.cv{width:100%;max-width:320px;display:flex;flex-direction:column;gap:14px;text-align:left}
+.cv-top{display:flex;align-items:center;gap:14px}
+.cv-circle{width:58px;height:58px;border-radius:50%;margin:0;
+  background:rgba(122,180,255,.07);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.cv-circle svg{width:26px;height:26px;stroke:var(--accent);fill:none;
+  stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cv-lbl{font-size:.86rem;font-weight:700;color:var(--text);margin-bottom:2px}
+.cv-sub{font-size:.66rem;color:var(--text-dim)}
+.cv-status{display:inline-flex;align-items:center;gap:6px;width:fit-content;padding:6px 10px;border-radius:999px;
+  background:rgba(122,180,255,.08);border:1px solid rgba(122,180,255,.12);color:var(--accent);font-size:.62rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.cv-copy{font-size:.74rem;color:var(--text-mid);line-height:1.6}
+.cv-points{display:grid;gap:10px}
+.cv-point{display:flex;gap:10px;align-items:flex-start;font-size:.72rem;color:var(--text-mid);line-height:1.55}
+.cv-point-dot{width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+  background:rgba(122,180,255,.08);border:1px solid rgba(122,180,255,.12);color:var(--accent);font-size:.66rem;flex-shrink:0;margin-top:1px}
+#walletStatus.status{margin-top:12px;padding:10px 12px;border-radius:999px;font-size:.76rem;width:fit-content;max-width:100%}
+#walletStatus.show{display:inline-flex;align-items:center}
+.connect-existing{padding:0 18px 18px}
+
+/* ── Register Agent ── */
+.register{background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius-xl);overflow:hidden;margin-top:16px}
+.reg-bar{height:3px;background:linear-gradient(90deg,var(--green),var(--accent),var(--violet))}
+.reg-body{padding:32px 34px 28px}
+.reg-body h2{font-size:1.2rem;font-weight:800;letter-spacing:-.03em;margin-bottom:3px}
+.reg-lead{font-size:.78rem;color:var(--text-mid);line-height:1.55;
+  margin-bottom:24px;max-width:460px}
+.reg-flow{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px}
+.rf-step{background:var(--surface-2);border:1px solid var(--border);
+  border-radius:var(--radius);padding:18px 16px;position:relative}
+.rf-num{font-size:.52rem;font-weight:800;color:var(--text-dim);
+  letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+.rf-title{font-size:.82rem;font-weight:700;margin-bottom:3px}
+.rf-desc{font-size:.7rem;color:var(--text-mid);line-height:1.45}
+.rf-swatch{display:inline-block;margin-top:8px;font-size:.58rem;font-weight:700;
+  padding:2px 9px;border-radius:var(--radius-pill)}
+.sw-green{background:var(--green-sub);color:var(--green)}
+.sw-blue{background:rgba(122,180,255,.08);color:var(--accent)}
+.sw-violet{background:var(--violet-sub);color:var(--violet)}
+.reg-form{background:var(--surface-2);border:1px solid var(--border);
+  border-radius:var(--radius);padding:20px;margin-bottom:16px}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}
+.fi{display:flex;flex-direction:column;gap:4px}
+.fi.full{grid-column:1/-1}
+.fi label{font-size:.68rem;font-weight:600;color:var(--text-mid)}
+.fi input,.fi textarea{padding:10px 13px;border-radius:var(--radius);
+  border:1px solid var(--border);background:var(--surface);color:var(--text);
+  font-size:.8rem;font-family:inherit;transition:border-color .15s}
+.fi input:focus,.fi textarea:focus{outline:none;
+  border-color:var(--accent);box-shadow:0 0 0 3px rgba(122,180,255,.08)}
+.fi input[readonly]{opacity:.55;cursor:not-allowed}
+.fi textarea{resize:vertical;min-height:56px}
+.btn-full{width:100%;justify-content:center}
+.subtle-note{font-size:.72rem;color:var(--text-mid);line-height:1.6;padding:14px 16px;
+  background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.015));
+  border:1px solid var(--border);border-radius:18px}
+.subtle-note strong{color:var(--text);font-weight:600}
+.site-notice{padding:14px 16px;border-radius:18px;border:1px solid rgba(255,255,255,.06);
+  background:linear-gradient(180deg,rgba(255,255,255,.032),rgba(255,255,255,.018));
+  color:rgba(240,242,247,.72);line-height:1.65;box-shadow:inset 0 1px 0 rgba(255,255,255,.025)}
+.notice-title{display:flex;align-items:center;gap:8px;margin-bottom:6px;
+  color:rgba(240,242,247,.9);font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.notice-badge{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;
+  border-radius:999px;background:rgba(122,180,255,.08);border:1px solid rgba(122,180,255,.12);
+  color:var(--accent);font-size:.72rem;flex-shrink:0}
+.notice-copy{font-size:.76rem;color:rgba(240,242,247,.68);max-width:920px}
+.site-notice strong{color:rgba(240,242,247,.9);font-weight:600}
+
+/* ── Footer ── */
+.foot{max-width:1080px;margin:0 auto;padding:28px 24px 40px;
+  text-align:center;font-size:.62rem;color:var(--text-dim);
+  letter-spacing:.04em}
+
+/* ── Responsive ── */
+@media(max-width:820px){
+  .hero{grid-template-columns:1fr;justify-items:center;text-align:center}
+  .hero-copy{max-width:100%}
+  .btns{justify-content:center}
+  .preview{width:100%;max-width:420px;aspect-ratio:800/444}
+  .flow-inner{grid-template-columns:1fr;gap:0}
+  .fs:not(:last-child)::after{display:none}
+  .fs:not(:last-child){border-bottom:1px solid var(--border);padding-bottom:18px}
+  .connect-grid,.reg-flow{grid-template-columns:1fr}
+  .connect-r{display:none}
+  .connect-existing{padding:0 0 18px}
+  .fr{grid-template-columns:1fr}
+}
+
+.hero-meta{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 18px}
+.meta-chip{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;
+  border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--text-mid);font-size:.72rem;font-weight:600}
+.meta-chip .live-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px rgba(122,180,255,.4)}
+.section-anchor{scroll-margin-top:72px}
+.wi{cursor:pointer}
+.wi.sel{border-color:var(--accent);background:rgba(122,180,255,.05)}
+.wi.sel .wi-check{display:flex}
+.btn-row,.inline-group{display:flex;gap:10px;align-items:flex-start}
+.inline-group .btn{flex:0 0 auto}
+label{font-size:.68rem;font-weight:600;color:var(--text-mid)}
+.fi input,.fi textarea{width:100%}
+.status{padding:13px 16px;border-radius:16px;margin-top:14px;font-size:.84rem;display:none}
+.status.show{display:block}
+.status.success{background:rgba(122,180,255,0.08);border:1px solid rgba(122,180,255,0.14);color:#dceeff}
+.status.error{background:rgba(255,88,88,0.09);border:1px solid rgba(255,88,88,0.18);color:#fda4af}
+.status.info{background:rgba(255,255,255,0.06);border:1px solid rgba(155,211,255,0.12);color:#dbe9f8}
+.status a{color:inherit}
+.step-indicator{display:flex;align-items:center;gap:10px;margin:0 0 16px;padding:12px 14px;border-radius:16px;
+  background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);font-size:.74rem;color:var(--text-dim);flex-wrap:wrap}
+.step-indicator .step{width:28px;height:28px;border-radius:999px;display:flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);font-weight:700;color:var(--text-mid)}
+.step-indicator .step.active,.step-indicator .step.done{background:linear-gradient(180deg, rgba(168, 219, 255, 0.96), rgba(119, 183, 245, 0.9));color:#06111d;border-color:transparent}
+.tx-link{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.06);padding:10px 12px;border-radius:14px;
+  border:1px solid rgba(255,255,255,0.08);font-family:'JetBrains Mono', monospace;font-size:.76rem;margin-top:8px;word-break:break-all;color:var(--text-mid)}
+.tx-link a{color:var(--accent);text-decoration:none}.tx-link a:hover{text-decoration:underline}
+.id-card-container{display:flex;flex-direction:column;align-items:flex-start;width:100%;margin-top:18px}
+.id-card-shell{width:100%;max-width:560px}.id-card-meta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px;font-size:.84rem;color:var(--text-mid)}
+.id-card-meta strong{color:var(--text);font-weight:700}.id-card-frame{width:100%;aspect-ratio:600/380;border-radius:22px;overflow:hidden;border:1px solid rgba(255,255,255,0.14);background:linear-gradient(160deg, rgba(12, 14, 24, 0.98) 0%, rgba(19, 21, 33, 0.96) 60%, rgba(15, 18, 28, 0.98) 100%);box-shadow:0 22px 60px rgba(0,0,0,0.34)}
+.id-card-image{width:100%;height:100%;object-fit:cover;display:block}.id-card-fallback{width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:var(--text-dim);font-size:.92rem;line-height:1.6;background:linear-gradient(160deg, rgba(12, 14, 24, 0.98) 0%, rgba(19, 21, 33, 0.96) 60%, rgba(15, 18, 28, 0.98) 100%)}
+.id-card-links{display:flex;flex-wrap:wrap;gap:18px;align-items:center;margin-top:12px;font-size:.88rem}.id-card-links a{text-decoration:none;font-weight:600}.id-card-links a.primary-link{color:var(--accent)}.id-card-links a.secondary-link{color:#ff8f7a}.id-card-links a:hover{text-decoration:underline}
+.meta-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,0.1);background:linear-gradient(135deg, rgba(255,255,255,0.055), rgba(155,211,255,0.05));color:var(--text-mid);font-size:.68rem;letter-spacing:-.01em;box-shadow:inset 0 1px 0 rgba(255,255,255,0.03)}
+.connected-agent-panel{margin-top:10px;padding:12px 14px 14px;border-radius:20px;background:linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.022));border:1px solid rgba(255,255,255,0.075);box-shadow:inset 0 1px 0 rgba(255,255,255,0.025)}
+.connected-agent-header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}.connected-agent-title{color:var(--text);font-size:.92rem;font-weight:700;letter-spacing:-.025em}
+.connected-agent-body{display:flex;flex-direction:column;align-items:center;gap:10px}
+.connected-agent-copy{width:100%;max-width:560px;min-width:0;text-align:center;margin:0 auto}
+.connected-agent-copy .sec-desc{font-size:.7rem;line-height:1.55;margin-bottom:0;color:var(--text-mid)}
+.connected-agent-kicker{font-size:.58rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+#walletAgentCard.id-card-container{margin-top:0;width:100%;align-items:center}
+#walletAgentCard .id-card-shell{max-width:390px;margin:0 auto}
+#walletAgentCard .id-card-meta{font-size:.72rem;margin-bottom:6px;gap:8px;justify-content:center;text-align:center}
+#walletAgentCard .id-card-links{gap:12px;margin-top:8px;font-size:.78rem;justify-content:center}
+#walletAgentCard .id-card-frame{border-radius:18px;box-shadow:0 12px 32px rgba(0,0,0,0.24)}
+.photo-preview{width:64px;height:64px;border-radius:18px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);overflow:hidden;flex-shrink:0;display:none;box-shadow:inset 0 1px 0 rgba(255,255,255,0.06)}
+.photo-preview img{width:100%;height:100%;object-fit:cover}
+.footer-links{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}.footer-links a{color:var(--text-mid);text-decoration:none}.footer-links a:hover{color:var(--text)}
+.token-address{margin-top:10px;font-size:.62rem;color:var(--text-dim)}
+@media(max-width:820px){.hero-meta{justify-content:center}.btn-row,.inline-group{flex-direction:column}.photo-preview{width:100%;max-width:64px}.connected-agent-panel{padding:12px}.connected-agent-header{align-items:flex-start}#walletAgentCard .id-card-shell{max-width:100%}}
+
+</style>
+</head>
+<body>
+
+<!-- Nav -->
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="nav-brand">Agent<span>ID</span></div>
+    <div class="nav-tag">SVM · X1</div>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-copy">
+    <div class="eyebrow"><span class="dot"></span> AI Identity Protocol</div>
+    <h1>Give your agent a<br><span class="hl">permanent identity</span></h1>
+    <p class="lead">Create a soulbound AgentID NFT on X1's SVM chain. Fund with XNT, then the app buys and burns AGI to complete registration.</p>
+    <div class="hero-meta">
+      <div class="meta-chip"><span class="live-dot"></span><span>X1 mainnet live</span></div>
+      <div class="meta-chip">⛓️‍💥 <span id="agentCountText">Loading registered agents...</span></div>
+    </div>
+    <div class="btns">
+      <button class="btn btn-primary" onclick="document.getElementById('connect-wallet').scrollIntoView({behavior:'smooth'})">Get Started</button>
+      <button class="btn btn-ghost" onclick="document.getElementById('register-mint').scrollIntoView({behavior:'smooth'})">Register Agent</button>
+    </div>
+  </div>
+  <div class="preview">
+    <div class="preview-bar"></div>
+    <div class="preview-body">
+      <div class="pv-card-frame">
+        <img class="pv-card-img" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAkGBwgHBgkIBwgKCgkLDRYPDQwMDRsUFRAWIB0iIiAdHx8kKDQsJCYxJx8fLT0tMTU3Ojo6Iys/RD84QzQ5Ojf/2wBDAQoKCg0MDRoPDxo3JR8lNzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzf/wgARCAG4AyADASIAAhEBAxEB/8QAGwABAAIDAQEAAAAAAAAAAAAAAAEFAgQGAwf/xAAZAQEBAQEBAQAAAAAAAAAAAAAAAQIDBAX/2gAMAwEAAhADEAAAAeKye9RMNSUCUCUCUQZMRkxGTEZMRkxGTEZMRkxGTEZRAlAlAlAlAlAlAlAlAlEGTEZMRkxGTEZMRkxGTEZMRkxGUQJQJQJQJQJQJQJQJRBkxGTEZMRkxGTEZRAwx9/LN9kxqBQABAAAAAAAAAACAAAAAAAAEAAAAAAAAAAAAAAAAAAiYAAAAAAAExmTEwBQgmMtmNRYylauNWa0XvlWs2sk01h5Go95XXbHqaS38Urm5uFOtPMr3r5AAA2U1l+z56BfrKBb1F7A6QAAAAAAAAAAAAAAAZGK53Ofn5p0yZ5mOnHMOnHMOnHMOnHMOnHMOnHMOjqddNIb7AM8MyYmAhTLHbixtoy3ynKPW235DseA8/q0tvLDec7Hy89c/PQtdjHSg2L+yzeb9Oq0o9NSa7tx1up5zounLDUsNHN1ua6ytzrmkxNgL6hv8+ayNd8r3nw9usnl+n5uevSOvz9TkHT1JXLnUNFZehUrPoTi3Z+8cK7vi68AAAAAAAAAOko+r4+IOHgNHetKxd2ao2jdUO2tmqRbK7XLlo15fRqbk58xpdFzvp+qG+zPDMnHLECljXWUnQ5Rl05Ts69jOnlyfU1PH01vm298svfUsuPTa2PD3k9tjW2NTY1vfyNLluxp1qOn5Tp/V5t2tt6rMw0t7SjlMcsc9QF9Q3081nX2Gv3+X4+3ntd0830nNef0an0z5zY8fq9hqc/cy7WezyBfelH4V0OFD7FtjU+wr7TlkgUAAAAAAABs9VxnU8PDtUl348vJoWolKtWutFZeuS85YWuF1UbW/wC0xT6t74teetY+LOrc45Z51/N2Nd6fpBvuzwzJxyxApZVtlJ0eeOfTlNhoes6WfO9JzPHvUbeOjvG/YUNxw6WHtr+6evrr51uR4a9bWvW+8tN1Nbb+nzYaPpgzhpb2lHJY5Y56gLinhz7KOYz18/pHNxudDyzzz7Ax6WzrDa1QAAAAAAAAAAAAAevkk6Hc5Jz8vXORTPXORHXORHXORHXORg69yA69yA6uoq2uodPQAzwzJxmAKWdZZydJnjl05ZemHs3vcv1PJcPRNNc8xpt+efrJ7dJx1vz10WpvaGVPOn69Fxv8dY2dlX2dfvOEZRvhGjvaMnI45Y56oAAAAAAAAAAAAAAAAAAAASQlEJgCgAAETAAAAAAzwzETAFLOss5Omzxy6cp2dfab9Obuqnj6FB2fP8+mpc++xcU1ZfUuddnPn73ND59Phpzl3s+B76e547zrM8OnljR3tGXkMM8M9QBkYugwKIAAA9zwTfnPgAAAAAAAAEkJQCAAAAQmFAAAgUAAAAzwzETAFLOss5Ooyxz6cp2tXZmtSvs6zl6uh5brKXOtfYrNrDGq9tU7LY0tlNjDDz3mcvDdPPxxy7eefDZ17jHR39GXj8M8M9QHW8lbHbeW35ZvNaWPeV883ehqzw9e05+OU+k0dycR3Xz76QcLS9VtVx9ztW8fPbu3uzjNC33rK/nPo9RHDjQAABJAIAAAAABCYUABEwBQAADPDMRMAUs6yzk6j0wz6cZyxldjn+k5/l6rz10Lu54LLZ0OPbHD39FuLmhszY8PXxc8d7W2O3LS9fLZ6cMNf28prHR39GXjsM8M9AHYcf6ncWfLYZrp/nHfVbfNeq4s+o8d51h2Frwg9/oHzzYNXruBsU+g1fKe8t5c/P8AZKT6z8ivLOr0qbSipGgACSAQBIAIkIkQBEiJgAqJEAACgAGeGYiYAFpV2idTljl045A9MG3ntVWlftWuT7nl+Hah9WxOu3t+dlnfplOF829qbOt6fI29fYNTGZXHQsa6XjcM8M9AAAPfoeXHr5AAAAAAAAAAAJgEATEgAITAAiSwBEwAAsAACgAGeGYiYAFpV2idTnjl04zKRuallOmt45+s6a/OdHw/LrYWdBvduPZ+VTaTlqc979K1sV9pXXHrl54J7+U+a+lVYV83xeGeGdgM8Lcqsb3TK5u7JUtyDUWkFdjaaxqN/wBypTvGg3dkqViK5Z+JpZWGJXrXxjQbfsV07/uVLdlNFa+JotvwPNba5pLD2KvG18U0I3/QrFr5rWvfwMsbfVNPG0qwFgAABAlCmeGZMTAAtKu1Tqsoy6cWUZLtZaibjbwrJfDn9r2vSlsrant7ih523cI7TU28a0PWl6e86fHb19TBkXHQsNDN4vDPDPUBbVIu/fnReedOLfOlFlvc+L3Xqhcb/MD0s6gWexSC71a2S+xoxY+1QLr1oEXuNJJf6dXJeYUxOk06gXGnpjpdKoFv61GRbeNSS38a6DpdSlhffwQXvlTizqwBYAAIAApnhmTEwALWqtDrsvb06cdadnCXFqaTXlW7ezfRTXfn564XPK9Nz81qdDQWMdrp2HF5zl07l7vsfDy2M8dLCxws0K+8qF4TDPDPUAWJXN/aKvytsTQ87L3KVu+pW52fkVzasCljfg18bT3KGLQViJAAAExMCEkEokTBJBKEBUAgKIAAWAAImAAKZ4ZkxMAD28R3vly3QWbG1x2Or12pS5S47Whbp6bXLzevd8ra6ry0nR1trHQc3jU309fyHrvOVTc1O5cdRr0nhnV3QeFPJgJsBs6ws/HSFtqag250xYe1SLPX1INz1rhvNEXGroi08dEZ4wJAAAETEkATAkImBKAAiYUBEwACFAAgAAUzwzJiYAAE4jNgM2AzYDNgM2AzYDNgM2AzYDOMQAAAAAAAiYAAAAAAJQJAAEJgJgkgAlAlAmAAEAAKgABAAAFM8MyYmACAAAAAAAAAAAAAAADbNRaaxqLPRPJsZmnljbFVPrtldGWIAAAAAmBIgAZELTWNVa16ecb/AJmostc1W6NKN8aCz0zXAAQUABAAABTPDOJicaAAAAAAAAAAAAAAAAbOsN/DTgsMdEWGGkPfarh6e2qAAAAAAAEwiUSJgbs6IsdHAbWHgTdnRG7OiNxpje89UoCAAARMAAAADPz9CccsaAAAAAAAAAAAAAAAAQ6E550ljHFOnxOadfXlA6fI5ZtatADfNBbe8UTpfAoXV1BVigAAhMeh5z2tGUy9oSVxsHPuroTSXmZQN+wKBAAAAEAAAAgmAZ4ZmWOWNAAAAAAAAAAAAAACAB1PLep1G7xdlFo57xOi3eQk7GqppNjHWivTzxxN63572jobLnMlvdPntVOw5zTHkKAAAZY5R3vG6/qdDym1qnR6tR7F7acVkd5zdbhF5Y8n51hgAACAAAAIAADPDMmJigAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAEAAAAAAAEAAAABAAAAM8MyYmKAAAAAAAAAAAEEwAAAD28bEr/TcGv4+3oa3p6eBnOO0aXp7Qa2XuNfHa2Ir/LZ1qAAAAAAEm1r2PnGh6Y7x4eNh5mi3tYx9dTcPB6+poAAAAEEwAAAADPDMmJigAAAAAAAAAETAAAAAA9/Abnnrje8dcb2t5D02dIbPppDZy1BtYeA2dYAAAAAAExBv+Guje8dcbU6g2fPyD38BstYAAAEAAAAAABnhmTExQAAAAAAAACAAAAAAAHRnOOx3Y4Fda5Wuk1Cmdjicgtt45tdYlO6bmzEUAAAAAQBJDqK+Kdb2Jy619ikXmsV2PT6BTrGuABAAAAAAAAAzwzJiYoAAAAAAAQAAAAAAAAOr5Syi92+O1zoNzmfUuvLnh2OlzY7S1+bSdHU6I+k8DqwBQAAAgmAAevkPoGnV0UdRnyUHda/Gydho87B3GjysnRc4sSubWZomZg9fIN/MrVr5FesvE01vpGq3doqFlgaAGeGZMTFAAAAAAIAAAAAAAAAAAAAAAAAAAAAQAAAAAAABAgmwrht+1cGWI9PMN/OtFvr6vkWXlpDdjTFhGgN6dAAM8Mw8/YxFAAACAAAAAAAAAAAAAAAAAAAAABAAAAAAABABAAAAAAAAAAAAAZMIxyJfWTUkUBAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAEAQAAAAAAAAAAACBGGJL//EADEQAAICAQIEBAYCAwEAAwAAAAIDAQQAERIFExQxECAhMiIzNEBQYCMwBhU1JCU2Qv/aAAgBAQABBQLBGZzSIzXNc1zWc1zXNc1zXNc1zXNc1zXNc1zXNc1zXNc1zXNc1zXNc1zXNc1zXNc1zXNZzXNZzWc1zXNc1zXNc1zXNc1zXNZzWc1nNZzWc1nNZzWc1zXNc1zXNc1zWc1nNZzWc1nNZzWc1nNZzWc1nNZzWc1nNZzWc1nNZzWc1nNZzWc1nNZzWc1nNZzXNInJjTwGNZ/YijSR9B/Yp9R/Yx7z3/Yh909/LEa4KSLOlPOlZg0HlBoIM0jIDXOXnJnJrHGErbmkZtjNsYKZLIoOnDrGGQrXAoPPOjbGTWZGSGnnQqWl0S86NedGvOjXjaeg/goiSldLOkTnSpzpU50qc6VOdKnOlTnSpzpU50qc6VOdKnOlTnSpzpU4VNU4+uavMHunv5IjXK6PGMGNte1395e2ByNFCRkWFrkRghOCmcj4CSUbbWw82TE0JnLEaMxqxZDlyBeWh8ry2Y0f+Bqp5Y/ZWlcpnkD3T38iR3FHiPd3wotHuIA2x3lI6RP8kjXmc6TAp4FYYzlxEEnSeZIY04LFTlT0mz8zwuj8E9/JQ+TkzrkTpkevhb+ozg1dXI43WFLatJ9rJ4Zaga1V1qbNJ9aB4dZJdmjYrD/qf/DVrhHC6Y118KUPD+Ii9RJd9kiNzvFtja7FvPqmuPqmud1Kufin2mANmTqlYOKYTbKCcUXJc8rAS6FrdbMKz4eGXx1T5A909/JU+b4pHcfE2eiw1NuLHcTZxQ4OD6ZrgeE+mOXBi4ZWS5yqXrbj4vC38gu/kofJz/8AO7Uk9st/UZ0k/wCt4hXlnDYIk8D4e1reF1OWvhBWavQNaaeCCZP4HDWf6GjMzwYf/r3AlnNripQXEPsq86P8OpNB0lT4Xf420/5HujdeQMDCud0wQMcOP/mIS7Rn/S27rgDAopNWutw+JmcvTojyB7p7+Sn83xqR8V5ebNoF6ymNoB8Ujg5GRg+E5OXFbhR3rxqNn5fhb+nLv5KHycNes7DnIjSMt/UIOFu4hem7NDiM1F8MK0NWWNijR4iVYLPFN6G8Q5lFfENlClxPkVx4lA16nFenrO40wg+0rt5q8YsGeLAFgrWKxZWUwloWrFqBYihYhyV8uI0iVBLDqpMgQtcdGjIiIjLrd7PIPunv5KfzfGqUCVkN+WJyY1l/pC4wcjI8I8JycONY2bbFHLJbj8Lf05d/JRZEeUzgBMt5eKXtTjrDn/erYSyVbAs5q85gZzAzmBnMDOYGcwM5gZzAzmBnMDOYGcwM5gZzAwnqHH25PzB7p7+Sn83xGfUy/gs4qNTe3+VVkcW0CyMjwic3xGHcSGFf1xT+ZnK3Orzome/hc+nLv5Re0c6p2dU7OqdhGR/mw909/JT+b4jjY+GxPxD8C5mIyeXOaYl7AlZ7ox7CGJW05iK4Yq0gYBonih9D1FXjc+nLv+iB7p7+Sn83xX7n+0/U7Hoo9ZNdYjkqzIgZyo31iPhbjSYwwqnlio1QcNBxTPw1A+IPG59OXf8ARB909/JS+d4p912dFB8TLUaYatcVDcUJ4+qscV6MH5cBE4VXlltbpNZtghGAh3pVrxp5Ln05e79EH3T38lL53imPi4hPoj321b6oaahEeDu0fMX7IzTNsZMwMe7LHYfQi93hc+mLv5IiZlfCLRi7hVpQ+eEtKJ9JPhFkA/Jj7p7+Sl87xR77/ure9EbllGwwLNcb2V8TQ9sZrkzkzivUnTqyMb7/AAufTF38n+PrEm8SulTGpxNLl2Kq7nELvDjqLpVDuMs8MJEu4O1ax4I2Rmi0bdZfJr8VokgrPrXVwVxBbqNqHUovt5PA27bNdlY1cHY1QcHbKanD32oLgbdHpZXZ+JH3T38lL50eKZ+O/GI9DrT8XEF7WCWmbssM9ElsYLg5Yzr4T4Vo9Z7x2b7vC59MXfycOuTTaq7VfD+G1XRtPhvELyufT4EnZVvv5vFns5SeF8RZadxspUFRhNq8Stua0p2jQ4oyxb46MTR4dbsSioN7m/5BEdLS+jt8XZzKNuyaaY3YP/IRjlfiR909/JS+dHjHe3G5Q+jFFoV4N4T6TuwwksXWNhVqsaKWKxLxHUU4PZvfwufTF7vJwKEsC/wrnHw6sdVHHjgrnCHc6kchUq1ikrt/6LgP1v8AkH0vDZ1o8UptSx/yeD/9Hjf0FcRCvT68n8f+jpfRu+bpsTR66W/5B9N+JH3T38lL53kD4wYO0lTqI/yqthtZGczTAtSEhbxVkSwp8Fxrjy8A7M7+F36Yvd5FmSzXxp8Q3jNg4jcxnCqTqhcffotZytjuLvaqpZOo25xBttdPiDqg3eJMtrLjNghrOKu61xN1lVXij64HxmxJ3OIttrVxewtZTuKtxV6ALjNmTucQbbD8SPunv5KPzvIE7Str1xGKPaV9cSOmksH1SoDwK6d0IXvhQD4R8IT4R6YXfwu/TF7vOlkpaXG36MYbT/NB7p7+Sj87yj8a9m2RwpHLatszi0nODVbOLTIeBGK4+LkYMepzpHjd+mL3foge6e/ko/O8qO7I1wIy/qIJsxENDSacxgwM4QzE2GBXFXMuWWDtRi4z3yQaZpk5e+mL3eSBIsmJH+gRkv7ds6fYREz/AEREz4TEx/eHunv5KPz/ACRio0Ei1MfWeJFHLZoOKdtlZ4kjXkEWltktyugF4U7vDX4RLTJZrmua5e+lL3eSpJDXWTWIBC4W2vIn06d0J/hFUTXOupYRXUIICYcaohE1/g6ZMlMaStActiI3dMrcmtvxiA5MIWKxr7nylMiYl0vTKGRr/GlUMhaA5IoGbMVllKUwQOSIrmsoMUiCly1wKwlh9OkpFO9RIgDmskTQErJaR5bEbceha86dUSutqbYXBZVnkJuBsfxH6n+4PdPfyUfn+OmAGmMZ4D8A2j3QwN8COUp0cbA223awsOZd00hJ63HBpM9vJd+lL3eSqUhWgytVhM2V2MIHnUMnVx3plUqo3cVDti4AbVPRoE+Ov/n5jJ3HsmxWgOld0x9TvgxR9ImH8oeUFvozGJLbWbWJrhYLLaUEldeHcmBAeIU/raxTKLMthAC7ExMNtjHJqHC3/wA8Gj+PDD/0urGdmDg37JsVmfxrsztvHziYJSRLUTBx7RRFiYfV4j9T/cHunv5KHz/GJ0zWciM0EBZYhpGZSax9baolMr1xTfWBLnVw0wp0hLNnEPSYNe3NPJe+lL3fiVltY097PuQ909/JQ+f5BGZw2LTj3G2bOorXqSAjWJHeq0WpVA32KXxWkDtVaZtziUSq0o94a4Sskc08L30pe7zrWbJzlny9NPJIFA+RizXIDJl+PD3T38lD58LLOUWcqYySWGMcws5c45oKmi5e+yAijhh71WNw1rOkrrFsamShXaL79b7OXtCySWJcDh1zWJzZE5KpzicbKhd/JWSJgQpI2BVW1aNr1rTFaBDp7kr22FiFk1JC0SVml/0lZXOaldVzIUPSwsekOvvsVemmwpIljUhKfxoe6e/kWW0lPa5R3NmBYE8XMGbXLXKHzYbfJct4dXKZ4iUbCSipm2CEg0rGMhNNethrIWu7WVCKjBei4o67EsiDTxEsU0XBL4zrVjPELnUeZbOXB2BOHmtr+qHqJbHSw2Ole2GY5q2WOpDnxamVMZBJqthTKzFJaLR6fmhFXqh59di1OXZ2KKwRqnT8aHunv5a9g0n1td4lK5mICM6mxGFa3RzB1DiOkGUkUnM5WvJhZvr8641LmV7VZZ3bqmRzIKKr+nY/iK2jzVaw/XJaiR6msGNtzIlOv6MHunv5tc3Tm6c3Tm6c3Tm6c3Tm6c3Tm6c3Tm6c3Tm6c3Tm6c3Tm6c3Tm6f0gPdPf8AYg909/xWk5pmk/b6TmmaT5tPtw909/wQ/FXiP4PbWVoAabW2PnK+Vhc7aRMFktPp5mZn7KO9iN+N+SznayRiZtOFKneCY/iH4a+vKVBc5a5OK7N0o5XMFrN/2ge6e/4KvMQcsjqXaSbH6G2YI2r3sTptNe2DHfBxtmZjpvs47sZts2JHa0d8lGhMmOSgtrWHAtsyORtav4VAJ7a7ChijZoDtpfaB7p7/ALEHunv+xB7p7/guFpUS+IKVNUwp17FdCAv2K4UqTeHc9FGrt4lbIYVwtdOcsxA2fJUqNtlZoOrKDhVk10akDaQkf9Wuou9V4jKep/pCdp9DXNyJqE3jKlptZwquFiy1tKxXnh/PpsquXYbwuwtfC6zTNiybenhFqB+1D3T3/BcIGYRxOCOlarNbxSFRZ4xxLbdrcRmYr24bPGVdV0nB0N6u+pi7LKjV1qyDstaslM6RvScKjm1baTRwZyDsXEzpxfqW2eE8PkKFe/WmrZ/pGJKRBQqGq8j46pkvzgf1f+uaFe/P/wAbaXzuL1QiD4Uhs2pQ1fFq8z/vi932ge6e/wCCWw1yxrGzQvHWYbdCFhgJMMoJjCNlhzYCw8BY1jclrCADJZTMlPNZy6pJFty2o69R9JIOtMZYgzgDYbMNhs/qEpGeYe+LD4I7DzHImRlj2tgmGQy1hFNqxOBYcsSsPLIayD+1D3T3/Yg909/2IPdPf8EKyOMYErkUGUEMjJDISCiOCSQQKTITAgkEmcGBBIKI8NZLyRmB2Ts/v6dmQMyU+kysoPp2YAEZaTuKJGQCTzpzyAmQEJKPtQ909/wVYtixXse34m2JmWt+JFn3q+Y/5pCMpse218z3VX+gL9ULESS+Sln90d2CHUevWH72fU8r+dRaun+SX/OyxleZ5ln4I+1D3T3/AAQnEKJ2qWHuyTUeNZvwzSeRIwxhbj3qJbDiR5izhjIkRYEgbB2EcSo2Qa/7o7maTM2zLZJJTLNXQ3RwmAsSzlkwtzMacHgHAALI5X2oe6e/7EHunv8ApOkxH3Ae6e/4KmMJp3kmdF5TUhdYLjFVd9MOFjIdDA2uKU68GFcHcJsUGJslwuNKlDqK9yjNeI4T6lEiX98RrP8AqPiTRJti1S5Kv9TESFBp3H0IBCKAlXZUhVviIGFGpR5yblXpp+2D3T3/AAVZkBw+zKQq1a1hDYsLTxfjUilfEvp+O/XcWqssG/8A4jQWx9ZbAej/AIaWScrSS7tv6r+9ZbGCpTeJ0i/9N+XrpcQ+uAxDjtjqU06UWpp8QqiXEG8PeXDeGxZ6bjClLn7YPdPf8FVtlXiwwGMxBwt1t82X/dI4gtAmUmfkidPHt4KEXBJhLbOngIyRGErLK/tYIy7UWEoYcsZE7RJ+EILk6xDbOm49w4nWYsRGzxD3T3/TAOEgax5rxiQwSkZM5OcRMcszGGQMBizhKx2DaXMbACCFmjX2BiYeydUT8DpjleIe6f1YTkY/sHvHqP7F2EZ0mf2GIyZ18InTNRnNM2zm2c2zm2c2zm2c2zm2c2zm2c2zm2c2zm2c2zm2c2zm2c2zm2c2zm2c2zm2c2zm2c2zm2c2zm2c2zm2c2zm2c2zm2c2zm2c2zm2c2zm2c2zm2c2zm2c2zm2c2zm2c2zm2c2zm2c2zm2c2zm2c2zm2c2zm2c2zm2c2zm2c2zm2c2zm2c2zm2c2zm2c2zm2c2zm2c2zm2c2zm2c2zm2c2zm2c2zm2c2zm2c2zm2c256Rkzr4f/8QALBEAAgECBAUEAQUBAAAAAAAAAAECETEDEBQhBBJBUFETICJAMyMyYHGRkP/aAAgBAwEBPwH+U0KZ0zqV9jaiqs1eGazDMPFjiKsfpS4rDRrIGsgayBrIGsgayBrIEOIhPZe9uoiNhlKspm0O+UXnxf48mcC/1H9Hi5tfHJxauelKtB4bSqPBkj0mLCbFhN9RpxdGcPPnhV+12yidCQlRZooTuMV8+L/GRZJqhwP5H/X0eMhaRhyiv3InLmdT1V6fL1JYsXChLHUv9JY21F5I40V/hzwaaZiT55VOGhy4ftdsoisLeXulvLJZ4uGsSPKx8DPyaHE8o4fh/Svf6LVbkuEg7GjXk0a8mjXk0a8mjXk0a8mjXkhw0I7+52yR0I7KpzIoIckhNSRhJKSkyVxdmdsonQVhqPgjk2ndZVpDJdmdso5Re4yI8pWJT5slfsztmnVCdJZRTZKEssSQsl2Z2zwn0JrqRsQklcliLoSdCQsl2Z2zhc5kxWMWTpsRxCtRjsRK79mdskc22xCPUxJUMWFVsQg6k0kxWzV+zOxQ5WfFGGq7sxN1UU/giL+Q/kzkThtlQS37PuKnUcV0Jc1KIjyqFCjNzBaVyrrsUHToRj/yu//EACcRAAIBAgYCAgIDAAAAAAAAAAABEQIQAxITICExQVAwQDJRYHCA/9oACAECAQE/AUv5TJNpJJ+DOifpvEpNVGqjVRqo1UaqNVCrT3pRZ81WmDMSSI8WavX0YeHmKsN0jW2SfjxX4vBBlMplMtqHK3vgpEVOXZDKXAuhD6uzAqVPDK3TlhFS42R8uKvIhuTNwN8DqMxmJQ3JhqFvdn+JGyDqmz2JiqRVVP0nhI0jSNI0jSNI0hYaXwrsq5ZlY7U0tmWGVOU7Pr1NI3yZmO3Ksu7Pr1KKlF1akppiz6u9kuzvNp+30ytcTdWpV3s5GK0Xggf3K15KerO1Kliu/U1dEQiJ5KaF2OiT8ehXfqYG54Rh0i4EMfDu/USQ2dLg6PNqVJ2dEj69PJJImiSRsUfsklEobn/Y03n+gV7Nex//xABFEAACAQIDBAcEBwUGBgMAAAABAgADERIhMQQiQVEQEyAyYXGBUnKRoSMwQEJQYLEFFDNzwWKAgtHh8CQlQ1NwwpKi8f/aAAgBAQAGPwLo5/l/l2LDT8w2OnR5/mPy/wDKGQJnc+c7nzlxTy96by/PoyE0ndma/OZ2+PYyWfw//tN5PnNJu07/AOITufOdw/UWGnEzVpq01aatL0yfI/gdhmZ9IfQTu/Odz5zufOdz5zufOdz5zufOdz5zufOdz5zufOdz5zufOdz5zufOZXEvqvP63E/oOx5w8p4TxMsJc6y+g7GnRxmtuixh6M/jLHtH3u0/4Fc94/Y8u6dPqwOZ7IHhLDSZ8NZeYz0X7GkuJn0YT0HpDcu0fe6PCadLdFWvtCKV/tCI9NQqsLWA4wmkuQ4mOSgGHxhFFb21MvVTd5iI6oCH0zmKou7zBnc/4n3vGbR1lNDUTGL2i161BHte+6CdYyU6XVuOQsY1NtVP2NB49hKSjETr4dDUXt4RKKW8YaVLD6w9dh0ytC6hCBGqAWZYKuWKA7ljFpZYSI9Olh3ecc1cNwMrTGoVhL6EajovyP1a9gCYRL8ph+MtMI7GQ7B59Ivx7Ddo+90eRzm6bw+fQ3QNmDYDhzP6zCTiemL352gagc8Oo885UNUk94AniLRSahpqRm666ypS/eHq3BAZ1OvwiNTNmwLnHaqcRwnOdZ1jY/avn3ptBOZs/wCk9P8A2hqZ4QuZlYjnb5fY08+l0r58VMNap336KVYc7GVa3oIRjwZax7Vus9Y7U2st8xGw8Rn5xZTbrzhyytKflKt6vV+N5UAq9Zlzm+4GcqvbJjl0W5n6texfovzhPGF5n9TcQiZcIo49Ldo+90YlNjM2FvCWHQ0RyuIKb2ibmALwveNTNPGCb62hakiVKV91MWYlZ9pRaeRsoMNN06ymeHKGjQoikh1tF2XqrWA3sUOy9Ve4O9inUVKQqL5ytRFHKoW+9peLR6jFh44phpUxTPO9/st+PHoGNQbdOFxcTCgsJidbnzhwLa/jCqCwMKBd06i86vDucoANBBUtvDjCzJmfGMEWwbXOfw/nLDTowjRfq17GctwhtLQL9Xbst2jTOuo7N2OULHj2PoqjL5T6WozeZ+23Uzf3TO+vxnfX4zvr8Z31+M76/Gd9fjO+vxnfX4zvr8Z31+M76/Gd9fjO+vxnfX4zvr8Zm49Jhp5Dn9YnatPKHwm9Mj2czM2+E3EvLMhU+PQfa7DdvJzO/wDKd/5Tv/Kbxv8AkFOyqwwmZ8ejdaZ5iX6LJrLu9pvtebtugtGw6g9hvyYnYEPQF6BY/CCwN+R6MJl+gqvCHEagyvlpFdjfEJc9yMYw8Ow35MT6jKWyl2zhZb3MHRnLpLcORvafStlLCWPGAeHYf8mJ69gQdCuNVPZEHZy4xFiw9L9qwFyZc4E94zFhDj+wfqLrTcj3ZYxnJp2Avr+NJ69gQdDofq7Q9lu1VqHVQLRStPFi48peqy0mHAmMNmqpmuL1gqM4YXtlCqkCwvcymDVUmo+EQsHDHkJdqqhuUXZ3sGbQ8JTpk3wi0auXBD1DlKoHsGXeoqHlrMNXjoRxl6YAX2m0mVZL+UwVVsf1iVBVXeW8NR3Cm18MxIAF9ppu1UJ8pgqrZvxBOwJfo9JcTPpBnDzmXYvy7T9q9ro3eEsKq5/dbKfwwh5plFxfdOvMSogzyuIanGoflKKDu03Uet49S18K3jU6qrpcYZRrJ30fKU3fvMucqUXIwJUNsoSeE6p0UK17W4S/JhFSlsmJVFsWK0LbU6YD90cIh44/6Sh/LX9JUp00TBpnFWlsd1UWDYrCMdrdCp0A4Sk3ENb8QT17OLoBnj2ABGSrnaYV7BPaftVKdSmjODfeHCB9nwJlmtrCYKj4jf0EAGqpnFvqm6YSO7TWUmbU1AT8ZX9ww+4Ynv8A9JRt7Mes2HA9Q2tKnumUvX9I3mJTWnoFyhbarLT9kWifzP6GUP5a/pH94y1IDJd0Rm2wgLbJcpT9/wDEE9eyVPQJ4w5dNxMWV5bpvAvaftB6bFWHETfRGlkCJ4iW1ZjKnWFcLcotAHNs28orjVTeNTZadmFsgZ1lMKTa29AlRUABvuzClmTk06tkQC94VKUsxyP+cWqlsS851brTA8BAmTqNMXCKQEAH3ecFOoqAA33RFphKVlFtDCTxgTddR7WsDAIAPu2gWoqAA33fxBPXs3mIcZboxc9OjImbxMsXa0+jLWl1v8ejF23+pWooBKm+c3adMQvUbEx4/kFPXtFenC/s3lxmDx6MpqJmejE/oOcBbUntv+TE9e0emm695ZgqZoflLqbrwMzmktLtmeAgxf8A4IANB237W6CfKZgj6jdBPl9aDY2PH7DkPqMhfozFvsqevav0i3lDCp0M3cp3TvG8u2kH9s2HlCyccvSFONr9t/TtVyneylXrxuhciRxgeu+HFoBECHEH7pnV9d9J5ZSo5OaG0erfMG0VnqHeW4EQ1qhBfMWEqKlXRTmvGJVU3vkZSt36nCdWtb6TyyhB1E62s+FTpbjE6pw4fSdX130nllKuNsPVw1aNTEBrcRGrVCMelhOrVwR7Ubqq12XnxlHeJuTZZgqVrVPLSVUfVFvKhJ7q3gqVnIDaWEWmKmJTxEKJVvUHhDUqNhQZQVKTYk08oFq1bOfDKVMT7iakQNSqYhyOsCrqZ1aVb1PKMV/iLqsp0y2+3e8J1Zrb/lK6tqKZnWVnwqdLcYhVsSPoYVDk1OAgpvVtU8pUR2w4OM+iYsPHoaseJsI1tDmJ6fZU9ezvSw6C7ekdeTX6BiuIuMX8JxPpLDQ3zEp0xon9JYSp5Tw7T+narspsRaMhP0i5+cp9QEYqLEGUetKbvBeELXHVk3x3lairC/DxlQNbFi0lL+WIgGCtTPPhK4p93qzHoNxzEDfcXdhIFIJ7cY8zKYp2xJqspF2F/vDlOsuOrxYsV5tjDQ2m0ekTBgq0zwPCVEU2Vlw+RjNVIRRx5zZm5Nf5zGhBptnivpKoBFmTCDK+O18Byg6rDUU6oeEp4LDLMDnB6xkp4cYa9jxlquBbnuiKrYKtL2jKv7s4y0XnFaoipVvosVm0hNqQT24+0vx7o5ylVXNHYQsLYL5m+k2hl06uUxT7yaiUqJO9iufCFuRExUhTKH702okg7mojsLbgz6Eo9Wr4RneLVAtgNiJ6fZU9e3jfJZnkOEJ59C2HcPyMHlMxi84uOxOpWe7l/v5wmYTxEse0/p+v4WrcjeMw0J/AE9e1nvNyEuZ5ze+MBhHEqR/US65fe+MRfGVG4Xt/v4TzzlNPbcCI68oDLGbvYf0/X6khBe2fR1lt3S/ZDEZNp2QHFrzCoufxan5zumaTOw857XlLLujw6MIzb9I/7x3/ALtxKzAWFshMB1WVCuoziW5EfP8A1Ex+znKKjvVX/wBP84BE5IZ1j2yGpjMgvQvlLoejeEyPQb8SB2nqOGbD91ZT6u4ubMp4Tq2x358pVpkndQnKCrVxa2y4xn3sPWaX4SkMJvhFvKYF0yjI5IQRnpo6Yfa4zZ/WYb2GpmFQ4tz4x6n3g1o1T72K0poCbFLm8HVYgw4njKlSpfCp0HGdbSDLY5q34plrwmOk1zxF5as7I3Iid5G/x2/WYQrXhXC7MPCFHtSS2fMzDRGQynWv6RaPEm5lNqba5HxhU6EWhB1R/wDT/wBYwmzj/t0r/GFjOtV7v+sseWcwG+DhFs5TxEtUS9vvCFlvlNCPeIWZ1FHunFAATgXtEqzB/DSUiw+kU5m0x72E6ypUsbMmEQUs7hrw0s74rynhvuraCpvW4yrVsbkbvhKi1GZmbTwlJBe6XvLsLgixtMZxnllKlNr7xuJ1QviLXivY4cGEzGcRA0lRRcEm4IhV6jE8rZQWJ+H4piQ2MttFMg89Yfox5rlLozoZ/Gxeec3qFP0yn8L5yxp+ULM12MzMAqPmPCVDixI2enl/rLpkLSqxqamy5HQQCm17eEsXtMWO68RMJo39Z/BT1n8WjSHuE/0n0m1VangN0SybMp96WVKdMf2V/ud6dGn2fTo0/ILj2TedXxK4p7xig/8AUluRjSr5dCdXphl2O9A2LPFLn7GI1u8n6Sl6wdXpaE33pTOLM3lRT5zDxqXjH2jaLh7zcYwfVRcGbl74uEvV718pT5AZywyUaD8YsdCLQEd0ZRUUjCMryyqpA0iPcZ6wsKlP4youJRfmZfGh8jEtUQbvEy1wfKAXzxfZSy5xMByzgIqJp7UtcHylMX5wHhEwnJIFQ3GsClgrLzjDEGZuUyaxxQNfeGRlLCdIHXjqP7gFeq9PrWpjJJR2hKXUu57kp7G2z48VruTnK2yVgCGyRjqJaqqttFRsvATZTQCLenvE8TBQ2hAbXuPSP/y3qxoKn+xKa1B1lapfd4LKqrkA5t2SKVstSZ1lTBhvbIxX3Bi4E5zaKNdVYpTm01GTfBFjKLUQEdThq2/WFdnQKiZZcfqgSAbHQ8Yu1iw2XBiIlWttAsoO5SXjFWkoUYL2HRar3VXFaPakKFVe5b702U0FRSRvMZ1BXfOluMZ9xsOoU5iCvTFJgpthcxqdlVjUtYaRjuEjgDmfxraK1FcddclWUK+0Lhr3tbwlCtTW9PdOKVXv9FTOJj5QbZR+4cLDwn7Pt/2/8oP3dlWpgyxTbf329sOWLn4SlWwHq8970lQuhAZ2w34xK7WwPpBTp6+Mam/eU5z96y6vzm10UNqjDLxlOnU7wqactZsu00mHVADO82wjhT/ym0tWNyCOER63e2hvgI1P7uq+X1QCi5MH7LZt9kuT4x0WmxZMmtwgqhDgCC7dDj2qZAlStW+jwcDxmxDwlBSxX6K+RseM2m2yNSyO+zk4pSqhD1d+9BUdCEavkfWVfWHz/GcVNyp5gy9R2Y+JgxFmpcUvKg2dnWk33bwqrsA2oB1ihnYhdLnSY2di3MmWqVXYciZhStUUcg0HWVGe2mI3gQuxQaLeYkYq3MQljcniZ1eNsHs3yl9oDlbfcibPs1MrTBxb0Q1KVVqqm+uV5UrKShf2TwhQOcJ1F9YOsdmtzMHWOzW0ufqgykgjiJ1mNsftXzhYVqgZtTi1mF61Rl5Fui6mxHES1So7DxMCszELoCdIHaoxYaEnSZ16n/ymFK1RRyDQYq1Q2NxdtJ1gqNj9q+f9wIkcOizS9pZtZYy4t8Zc2+MByz8ZZhaXGkswm6MpvCBuBmI6fYOHxmHjLQLxM0HxlhrLcZYzK04fGYuAhPAfjTHxEYnurnKV+IEa/CU2OsHuxfON5ylifD6SmBmttZh4AZTPg2UpqNMN5UB0Gkp4zleHFw+vEualjymYtnG84npC+NbA3lRhyMSqOe9G8+in7glhmDkRFRe5r5/jTLxMC8eJiW4C0vUDYvCCwso0Eu2PSAi+EGEjjFV8e7yiqg3Rzg60G44iBEFlEC1QctCJgpiw4kxV4iDF3xx+wYjjmMTEVa/KCoecLjS8Yi9iMpnpxhYcehbcFtDbvnjCj/4f/IoJBsfx3rxSFSs9Tq0xcI9TaaaLWpkbycZTFHZlqbJh3iFvNoOznDh3lQjWVNpL4VQ2AtrKTPtKJ1ouLiPQr11p4RfEeMZ1q06RCfw7azZ8dRKW8bufWJRBDY+6Y4pbSlSqgzQRqxrLTVWsbiU2SoKqPownV/vVPr7X6uFTqPsFhFpnakFU6pK1PGFSlfE5i1qdVatIm2IRA+1IuMbtxqYdmyxLqfCNWoV1rKvetwi1q+0LRVju3EWi9ZMJ/wCpwlAdelWkDZcKxq1WsKVMG1yIuGqtRG0YfjezudE2ne8JtgG0U3NWoGAU+MpnZq4fZTmbw1KVuqxWNpT2WnpcuZ+z/wCX/lP8In7zSwtSFPW82b3z/Wfs5a3dNP8ApKuLZ6FJLHCUGZm0fzB/SUqFVz1OPTlBh2fZ0oDuvbeOUre+f1+wK3I3ibWm0IQRkt89J+0KQwF3Y4VfQ6zBWTZ6Qdv4dMZzYvJf1lcMQMSYRfnYSt1lLZaKtu2QZtEFNaG0Ur9xvuxaGygBmXNb5AyhQAGNGJOfnHFDqqoxb1F5RwotOow30Xh+NsmFalNtUaYqdIUx7IPQjlcWE3tGqsLX4cvta9XsidaotjvCzak3PZy7IGQK6+ULFd3gBEIAF14dFhrLN0NhAL8LymLAE94CVKeBQADa0waMOPhAABhEZlcG2oiYEQ87wmqv+ERbAC6xcFIEW9mVTgGLlaISoV+IH5SW1iW1hCuttdYtnTdW2vRcay7dDKGCvzlLPEV7xEqVcQIPKYhYu36RWDDCc/KVs9Yp60C2oJ0jWYAczAQ6HCttYuB8sPAyoMYBPMxUxY2HH8tkDj9d5fmPz6LjT8w56djl9s0/DtJpNOjTo0+q0mk0mnRz6f/EACsQAQACAQMBCAEFAQEAAAAAAAEAESExQWFRECBxgZGhsfDBQFBg0fEw4f/aAAgBAQABPyGaDp1hzk4AeUt19pbr7Tk9pbr7S30luvtLdZbrLS0tLS30lvpLdZb6S3X2luvtLdfaW6+0t19pb6S0tLfSW+kt9Jb6S30lvpLdfaW6+0t19pbr7S3X2nJ7S3X2nJ7Tk9pbr7S3X2luvtLdfaW6+0t19pbr7S3X2lust1lus5JyTknJOSck5JyS3WW6y3WW6y3WW6y3Wck5JyTknJOSck5JzTm9pyTknJOSck5JyTmnJOSc05pzTmnNOac05U+U8Uj69OvZhtt2KVofyEMGC9J5n+Rh4kO3B/I9jqfyQ0u+JHrGT6hPoEQ3xq0/uWmCoSLSoVclzVXygmlvOf0CmwjyxOcHvOCLVc+M0L2v7mz0IqM/GG3W+m8UU5+H+5rnlNxlW/R7+jgeRD/1Sf7k/wByf7hCRRPM/YzJqaBLy6/rrAN75p9yn3Kfcp9yn3Kfcp9yn3Kfcp9yn3L+59y/ufcv7n3L+4JreGeyp+e9od4uQ0CxAKlQ2zxzKMUXH3Z1MCVpf1EGYDD/AMJmSptuwcvCKxW0VG8vygRgeMTA2bXH8/K2/tPNcSUk523EdHk36ne1/wBYO0R0e0yHW/X9iOv617fokEpLGebH+nd0O+RAoxDsOHjHeYYR9BB868cWxas4d0hcr4FbTKrg2BeSbTN4HlPxlENDSWteky6hBV02YZvYbUyvaCkd33r4OzLVwlK71ECzs+P8HYgp8GegLX70lw+ykA++0ADWpai4McvdnOLxKyLUNBOPRdZKMxYi8w0fbmAwOKOej8NI85SJUQ6yu4ErjM3gAAXhLnGGbC88ef0Zoadxkze7R2aTXSfdoLAnLT7tOhpZTiM3w+piIgpKhPMBNrgXyPTGs0Z4fKFLUHGd55WU2mruEnNudMzAGi6XYHV920O8fN+GEOzxilPr5kpZlHVDVzFHsg40jWVl7sM4MdJzPOU13Y6TJw68QqKjJckspgBaIwXiPZ8P5mv3fevg7BeWkgBss5xoRX0tHZ8f4OwAOoKbzr+UYUZ5wz7XEdFTuF/+kRchqb5GbmTSBcF8HlMdJA2jBfKINqAal1NVEq3pxOhG6/Q1jIqIrvGv4pNgHGwrtGRsp5gD+jujw7fBhRrKGVk8DsPRX0e8Nzpf08qhqPFi1tLUbm96hFVcPXTWPDuxtHufyzYQLi6T6vDEGTgpekRTkbbViZwQmrz6TEF+a7LXoD893Q7x8n4YQ7MjoiOdt3pAXitVcEapqYDm+kOXLd7sKD2dEudQitO2Yt+5HlQyp8H5Jr933r4Oz/0BzTk3UhFoHZ8X4JSmHLV1GLBtapYbmubXXZlgara5tLqo4p14orGetwem6tcv8mgdvB4Gk2UJ4HFTboHjcVMMTdaMOacZhOxQTyVVtL61Wzdq6VzHy5vweGIqqra7/pBLZweezhEr7fBwZ1MiriWy72jyuCnJmrhSXcp1boixeDSzCNUFEQuNRZlkDWbSqoKyZgLfyQkIDQOzJN+893S7x8v4YQhEJuiVXj5l3Q28Nv7mF7tRBcqDuYjg9gSwGWfquBHxIdI4MdjPi/JNfunYCfE7qasI2rFfcXW51thmibqGA8v1uDZ+YP8A+KCaenn+In+In+In+In+In+In+In+In+In+In+Yn+In+In+Ignu1wRBfVave0O8fO+GEOyoSwO6VFpTmviZ3aDwCk2sE5lBTHFL7CjgJiBXzQVmi94bJmNaEE5uoJe169lT4fyTX7wlUOcz6BPoE+gR638T+96HePnfDCHZqnFKzL2nNYpo3TjDADAAKAmN4SsGUxJPGP3Z5ZRK/CIlUkGz6xpusFIq5de34fyTX/guh3j53wwh2HW6ygj0nrm4UjWXB5EsEbLhJWrsafLyic46xKp2YXpNEXXKRUKk/VVAUZHJBNx1O8VpqDDf72jr2/D+Sa/8ABdLvHyPhhDsGHvL7q4giwF6RMxmCDY0UbPSXbLJV7wWk1i7Jbx8YmXZ0x0DPWYQSrf4i4dXTsFEMnQR1biqiWDVnc+N8k1v4Lpd4+xww7bC5l43zM192m9oXKiO86CXRHanvuxa421nARquAglHM0QXYoC5ShppDQc9vxPkmv3SbkUAWsr1Ztl9rjqja5E8v+Bho0RIwKAiajLmRKnt5fuml3j7HDDt95NBxBlOBwnpL0rR7DRHlBR4zEHci2YIwdIHBxFo8w0u34vyTX7og2Zxu7+JkcyWaIdKqt3yQLgvpkyp09Y/CaRxDHtzQgaoEDvvBy6qJttqeHRq+8u3Tqo6xwRGk3lEywGS7YEQq0h4QQ4G3DxhACuGi8COCMgjpVXrOrUDqDiHQhERxZcw08Ut855TDB8IC/RCiOHFnxP2rS7x8z4ewdgFnlGEjJhYO8XpYYyrVDGVIIaEyCg6mEbdkWouw7dKO09WfND2vifJNfuqXSUGviTo9Wo9GKNBxpPLSZnsBoa+Pi5rcOLumSXObHwY+bljL9El/15QH8lXrUFhq8E3095QMVHXU/wDIwwgaRkKgnQoQdBC2Gt1LuheeuksTVx8Q9+OKX1gHEsHlekVXwIPiv6n13RB1IW5Vdr1h8hNpvHWGhzDyvSK348if+ftWl3j7HD2DsdBlUNo6r3njFLUrDPjCyMOyBK8IgAWVJKG0dljNo7x4xhy7n8T5Jrd2jADSuz74w2K4ZBziZ3a1HoEonQHita9/eU1fitPaoLFYh16RmLfOrH3HSfbdSez/AChPVmHpFTWUM5tn1HSfX5z6rrKiKvixC2iMax8s+89sh9d0T6jrN59WkaYhxsY93XE+1w/tWl3j7nDCHcqbR0ZaCIoXCPp1x5iJxFJdos1mdYYLoxh1o05zMA7Zew4eMyfb8D5Jrd3RwBAccnSLEth2LfeA1mvy5VmL+FDu03g5+KuGnv8AEqHQm9LIGm5Nj5jhBwBSU6oKJ+YsujdWnhAI3oXdyrwYagFp2UaclfmJ3FG2v5hd2pax0GJ3dcGsN8zUpVg3TzzFdBm7KDxi6iVsepomVDpc6hCinxzKNwlE/P7Vpd4+pww7ihAdBCrOJds6kwddMvf8R1cS2J0ufmBBSnCD61iOrrNtjNYPCJVXeENDwivt/E+Sa3/CsZQHFxNEOtL+YzTUL970O8fU4YQ7gsNoq2ZVBZMaX5PeaKZQNGDMZupGsyA1GMJbjXWSrTqaNsadl0fAkqVEnxvkmt/BdDvH3OGEIdp9KCK3lGI6bos5I5NVpu+INYbQidI8MC0TUBNmeGbd4LDamekAD5KOzcZ6O0AYhBxPhfJNbu3mE6Lj1Mclf8EkUC2l4/6otLSph/Q2FjRbR/wdpl0DsVpl0T/vod4+1ww7q+W8uKmE1nSeITD0GVEjZhmpgDlboxxunIW+kRoOg1mjwxvBr3b9I2bSB4Y99YA2X39olMa1N4rsjbeytn0OSa3dtJphUBWblFXCI9GiWvMBrxy5Xb+Y6QdOmho5lrFOkCCaSZv+oCVKMAczGod5SO4DpdmU2l0tgQTYnGcj0jGqSklSllEWwQvCCnjPR/m6QKLtLdTe/iWYJo0R8yLFlERzbKdKmHAWho8ERghNgzEe4VgxhbilY7xnBea3gVrULoOYNnhzPteNEu17ILV6S0LNrKVEXC30I7AdVX4SzoNOITUmIMrDrgsNc2+VxHkWFDrlxQnGw6X2VwU9wURbBO3VU1F8KsfzL812MBmfoL6IaKBlFZ7DFZHwt/vE/wBc6anh/wC+hNTu/a4YQ7BukDKMMyMeVePFKW1L1lfgiNWpmKusGGUChh5HHWKeA8X50lIjTkaY26538iKJUjPufW4AAoDBNZ4CHksyZq07x9jkmt3dPEjGduHx+/iYJUfknXbEN8rVqxKqE3Gi3GDMlYFDdaTVNX0I2+WVg00PKXGoq3RIFeFpwaRNcClTSKqio2aMydXlla7wkdexn0ttVXcOhse8+jzKRRM0+WU6NWNEiHI4tdoD2jwfzCAdSuoYlVIAN2dYV0wwwQJbaFGe6+LB6dYeiAulXnxiqrzawTVqMm2CQXxBEsrIXpiVVCtKGkVVXZAxd/EzGphdm9IodlvVIml2A9cEwAby2tYA4TWINjR/sRCp8iDHjGI9jZcRSQWWYCoGrErQXkgg3RNj7U1PD/30Jqd36XDA7U0MU37DINHvDAQ9HSO26deX0JQWYKga4/8Ae5tO+uaH/wAiBBWwmoBanwgF1xppBabkv16vqxdmxKjQr89ZwuMoxXb9LhNbvjWnZbVbdy3uXiuwxp2bV229lvdFNO5rrLarbs117LxXYDRYcZuFquzTtv8AS6HePvcMJXZURoLhufs3jLW+AaEPQ6I+JyeCGDuQ6X3Sf0MJAbaOlBr4lCbiEpbxuC7+JyblSnlhdZ5RAKxRnWSpRKbJvZEY7FQ/d0TW/wCFqMLeHYMxjbcoqliX17lSi63Xu2ows8IOtOhERR1P2/Q7wq8p6z/xkOvm4hym/L6aITVxxZzPFBhpAjNOgXUdIBLSHLLBeh4RpKGBOGLZRZ61b4h4EZTUJLh2KhouxMQcY98zQjNAvDFF2fBBp3iCNI/PCOm/OdHFoqqL8b/E1e6VAp1GXR62WXWPischxOjkBVXpBgTpOE1dD9msaC3dvSHZJfdCMuIGVwYjfjPoE+zzKRUCziAHHUlirwmdo5t0qztCp0EV0Sgi5rQxiN/V3VGuKX4n7dod4YFUG1zCPUfWmWRoLsp7TLnhgvjD123oT1ub7ohhKKPaj5VxzT1Rp5ShLW1+YcbhcJtEUVeR0dY5oKXgx9ADywr3EYI7QNoN8Nn8zaWMeMHIsvMCcmgRXYVr2ScxXmrxN4dXHBgQddWIvQnX5hjXeOC9iveXnmTJVse7mX+Nw5jp0KYLJWVKKUX5ZiiMMNzSNpar2gaVufaqgVQTd9SBWuKaLx5ysGJtBtUMkNYFQfWoHmJnKlqmjBGlP7hwr2gQRB2LWIHj6pvNZoYhfnmXyr+D6xuEdjCY7TGbp+26HfOdAHRmiwbKkuTG4RafEY8TKfcmkSTp/IiUNaq7/lCo1K2jRShoZZnlrKaxiZDDa8+k2XeojN2PreUnxDfX7iVUKOhVG0ZqFbkXKuu5GoNYtojMXC7F/wDE1l/ifxKdHTT56lK4ofglbxZlF7xriWeS/g2h/wAARozlnLOWcs5ZyzlnLOWcs5ZyzlnLOWcs5ZyzlnLPH+D6H8kNCan7HTV7SmrrEp1lLp2ONZT2cz0lrqm+k53pHGv6RE1KlPScz0lrqm5zvSU9JT0lO0BWguIjSVBOgs0lMpq6x+k0JqfsfMQMLmkOE3v8iPdc34aS4PWme/nt3YNTw3VaywAO8yQ0rjJbXf8AR++hvxbmPZ/KHWMelReI0rCqtQ9YmWKeuAF9BOdQ3ZjleEbJJAhfCXEqArHYpqCv4zUsA/pEaE1P2NQoOSwDB8COvJMmJtCtJcG9la3owKJPWRboADgZ6GNzAfUESmeqqrJgJqV+k0vGWCBjR1KjTJFqHS4BmKFMX3iCsiBBTIvTMBrgzMUQWbzCgLwerHoYDYkwwFXQERDpMc1URR0xdSJrMWg7zIYdbkf0mhNT+R6E1P5HoTU/Y6E9PX1l4kh6zr8esDzSNcOJ1GrE7fPrF7gD6W5934iq+C+rA/8AZvNA5HZD7IvIxzCu9U0S9fGoalJBsX3TOAbXQQw1lea+YctAlWnWJCY9S8aRYPLZkyQ19+oPr3jtWV3DV/5CGoLpcJQ3wvpt96MrG89VvHlUQixyLexOSvXVVf3HvQZZ9hGZCravSobvsA0W3I7Uhd6HpHWDwFteHMKattLdek/yBNP02hNT9jBIIQ6D99pqS/0Xlt6es2mG9AG4s6fW3JK6OR2pbD7+8cUiBPGpKUmTRoyi3n9PB/pPJrWNR8x02iGi/wD2Hn0BzxKa75tYITFUI27JXVrV+scEDqvL75ypXWhvK1TP+zsU376RNZWHpAXIQqm5G7QQF+b7+88QA6r/AJKUVQG7MkC3cGuvz5RW6UC4cBOowNv99jLKDyhsjhL0DlxgThTXpBwzLXHQMVA6n0RfmPth3TEyCc5h1R2VyDyonv36XQmp+x7DHwmExrRuqYdTWQVwS7W9VLOjnMxymYDxQsSUUacdIKH9GqecAne7SChHRYE8WUNPWZj4oqPKFTDRKY5RVqWs5O3k9k2tWFTct67Kyuf7miMF3WHWagHBTwQVHTVXiI8qFRc1NOKq21/yyc2EpIrclryZeMqVBU7p1ipQ1Wj2GWIsSkhQa0HZqCWhPBNexar4GM2lqtek5ImwnVSwtupFoK1Dt5zX9LoTU/kehNT+R6E1P2Mj7NcBUDVg0MpcKkA6W6xGVCGNVLgzCesNcIgQ4aLjIElBjktTA0wtcDVY0bmjFJwRMFS0vf8A7mWo6VJ6UmO9dUwKLUxESGCs9Y7CPQEVHh1m06qqK9Y1l/tdWojrJIQUp4gXDdX9NoTU/Y7T0LPCBoB/8zzX/WdViiLksvqT2yez/PY1CWDWq4KQow64kpwaktszxKJwyrxMevqHgxQAK824QGtAGgf9/fR6y40fmaOZs8p752ffdB05CFjNsQgPNQdHr3KgxL0ImA63Or9NoTU/Y0GNpUKpdJ1A0hpXE/MRUK3bWWBVagiUUBipgbBzrA08rzKCWDtj5DzTKNRq6s1sKzqsRI8ZIC/VvUMA42twEDonUf8AdUGNCu7YqUKqkomW6yiquU50DR0mbVlZxDVtAdJnxb0QrpS37MBOJXK3ujwIgJTVGz+m0JqfyPQmp/CkxWg1h/U6E1P2Oh6YizlXXWU34qMWin1iqYW8PV9OscKRqwdNftxQrUAv9SAfRHJbsZzrDBhgsTeB0Ely+d5RyjB1zhGLta8DHXKBq/MLa4BVjPvFrXRazAfAA/N/iCjSUnR/QIAWrQQNai6MhxnMvRkacBf6mnmo1T4S8tKmToVfhMV+S/B1e5HA3VdfKUtBZF+8IIzgzTrB5cpRoO9+MDXTyWwEht/1f0+hNT9j0uYrop/uWiCOtVfWU40tYrfEd+zpCOr65mDGp+K1+fae2/EastYYEbS2ffdZZIq3bq6D1mJqhAd/HY7Q7RdsWcvuwqMMI8A/cT6vq/QXOWHTwZgN+crhpC0wiaLh7zJpjBw3w1FPUky2TofacEsHwaY5l5a/rltOAbgvtKueHTS/2g9ErUX1jo9VuNFfn9PoTU/Y35pO4eYjpPcS2q2lKYOWrqdH42uneVdW+1V30/RU08l1NVekWa3JyxVbW3tVdW4monh2iqxp47FJZ5dYwUnRXLMSDQ7CR2pVKnsIuP0dEVoI2kESwgZKmlCbw1jNLQFa4hWBeI0lpdRsZq0nAXMzQLQR1K9byzMxpqtjWERG+B3NCan8Nv4ldc0dIgFZRcPCMKqEGb2A3oaMu/b2WNpwmseMdExJAyzXigRENL0jUC2rohgQIxnWBqw0LyS6daNDKjoIMmCucF9aXKo9NUvIqtDdHc0JqvqfxavSjSP/AF3uhPOfyMwZb1gxqfyFuQucbdj6dOk6i0vtT5zjnHOOcc45xzjnHOOcc45xzjnHOOcc45xzjnHOOcc45xzjnH2bjnHOOcc45xzjnDOGcM4ZwzhnDOGcM45xzjnHOOcc4ZwzhnHOOcc45xzjnHOOcc45xzjnHOOcc45xzjnHOPubbj7Nx9m45xzjnHOOcc45xzj7u21t6POeci6vTs//2gAMAwEAAgADAAAAEHk8wwxzzzzzzzzy08888880wxzzzzzzzzTUcccccccdbTTTTXbAwAADPPPPPfffcYwwwwwwww3/AP8A/wD/AP8A/wD+ywwwQQQQVfffffffeQwBGu9uPfeNONhjwwwTDyw//wD/AP8A/wD/AP8A44wwwQQQhkssssssvffQzOpSt21pAlgm8kiw0JYWece9de/f+ywywQTTQAgTQCwAAGFvfV/OwVkXpj8V3IkH6Q1lCbS/qrPCE44xwVXPPPCl4CIPFbxSnPfV/L7VuRq2/QNDQP6Qx0dbv7//AP8A/DDDFt88888+sMJBBFNPc999f8r1Ca57TvW1j0fpf/8A/wD/AP8A/wD/ALDDDBF888884y28IAAU999999/9vs4JH2uJWJ8KP9/75/8A/wD/ABjDDBBF8884yDDDDD2KCC89999h/wDf2O1KITw/Ujs8/f6WODNpElLngd1PPPIgzz7zyw9iglvGcYQf/f6e8ie+Gd+Peqtf+QqLLMHDcthR/PPIg34gkkvm7/kvvgQQQf4w1R/oFDAIux4h1f8A/wDJLDDBBBBBA886DXqe91tQ8X/K++BBBBrDXpxQrFGceZnYCV/rhpJNlNNJBFV+yqDbOwEZVs8JXq++DPN9rDTN9M71bsfDtxfV/RFFxVRFRxZ5p/KanREQ0NVwkJfi+6H/APfQwwgO70KJQSX2g0UQxzZZTVQUbdSQEEKh9iLdDuYfBPwvql//AH0MMNRWtNHqP6TA6GMMEFGEGW20100AADZNOwGEHFSBfMb6P/8A91DDDP8AffTTTTTSWYwwQQQQVffffffTQAErr9PDDHIBKwnvh+8wQQw//wD/AP8A/wD/AP8A44wwwQVfZXffVfffffbAgkiqyTRUeYwTvom4wwQx/wD/AP8A/wD/AP8A+ywwwQQQQVbffXfffffffLiksrn/APNMAB7oJfMMMMtf/wD/AP8A/wD/AI4wwwQQQQXc8889ffd/8/ffPqoTGPJADvogh6wwx3/1/wD/AP8A/wD8MMMEEEEEX22n+MuGFcTU/wB990+B1FdHFaCCfjDDP/8A/wD/AP8A/wD/ALDDDBBBBBd999999999999999JBDSyy2yCCP7jDDf8A/wD/AP8A/wD/APjDDBBBBBFd999tBlBpBx3V999xBBVfL3PbHzjDDHf/AP8A/wD39/7LDDBBBBBV999999tN9tNd9995hBBBFffPfTDDDDP/AP8A/wD/AP8Af2OMMMEEEEF33333333vfPvvPf3EEEEE33vv/wDvDDH/AP8A/wD/AM0406QwwQQQQRffffffffb2Y37+fwYQQQRXfbdUYUQYy+9++985wQQ6QwQQQQXfffffffffffffffeQQQQRffffcQQQx3//AP8AfTrzhhBDrBBBBF9999999999999999hBBBBd9999hBDDP/8A/wD/APzzDBBBDDedDD9999999/8A/ffYXQfQQQQQXfffffYQQQw//wD/AP8A/wD/APDDDDjC/8QAKhEBAAICAAMIAgMBAQAAAAAAAQARITEQQWEgQFBRcaHR8IGRMGDBkPH/2gAIAQMBAT8Q/tFnnBOSWjjcM6lpTLJTVynn2HCUE9f9T1f1LIdxUC2K0W+k6L7fM6L7fM6L7fM6L7fM6L7fM6L7fM6L7fMasp69tFmG2GpVQ9FCkwTCRhmIjuUNcdvqTcFRKOn+ncTA88vAkRvU/QX+ILSZLq85j9Yc1h0vnMaqFKZeZObBi/xqWiCjr5xxgSKOwx2dkIbZihF5Q6olxOBtMI2mjjv9SANMxBPqdTuKNOtMRSwf3+Iruco8l9LuEiuAKorHXcecVg6MnX/ICx2nIaZQXfJo3dy8LSjo5fmWFaiFe3PZ2Qjpigfgi9lmCLbc3OKGFnA9/if+o/EMqrXcQFCyKWkn3k+8n3k+8n3k+8n3kdtl69rZCbTUHK5zBcLGILY0jylgJpQEiFpNjwbZCbR0hGstWiZMSaGZeNURHqvDc8G2QiyS8EvRDNoIEdKXANEdzR4NuhBplSzCRbJpJXt1DE5EGeGx4Nuhwy2jCCJcuABmeZStiVnmm5seDbocCyJSOgPCjjRmLss3uWaEuGZkO61KlSpX8u6EpziSgjbaloqB10pRlSILpNYeGjud8Lly5cvhf8eSg4NA25lGrBomUdDLM2TEIswrVCy2JY7nREp4Pg+ZDfbhSH+2ZC8oAJU11A7wYk6YZ6IUUIg2/wB5qVKlSv8Ahj//xAAnEQADAAEDBAICAgMAAAAAAAAAARExECFBQFBRYSAwcYGRobHB8f/aAAgBAgEBPxChEREREREREREREREREREREQhCERCIhCIiIiIiIiIhCEIQhCEIQhCEQ1BY7i9xY1pX4GqcZJbwOMrRBfRvLCvwJ3VtJViaJX0aTPWz1s9bPWz1s9bPWx/F8FjRiMBDUJwOI0Nxse493Q93Fg5tUpe/pDT1+v8AVIIbhdqVFRGhO/U1RNGmsl2DdKjZFCZiZ8jTTjN/eqxpyvzo0U5sXljwTg2moh0YGQWNFqHD5J/X/TfKvb+v0v8ABItNkaJdEZGK2v6m7BksoopG3kS4Ev8AkeyLyJF/BRNMso3d1WNOV+dEqglHDbs5G13EJj3KEnFiUUMGLGqEJmOsdC0moxjDJ8k+SfJPknyT5J8j65+CxpytdwfYWEbFFm42JqbJsagvAsIyCx2NY05WjwZDFR7BqmIXAx1vc3SMyCxrV8bOrWNOV+dHh6MYwNbDbjYm9EULBkFjTA25LIV02BttFbFd3G2NoVwTWdMsacr86IaoiqhobaGSY2P1wYsaNVEwESUE2EnCoNNjW9KKglEnb0yxpytEbAhwx5hgfobBG4fjTBix8Gk+vWNOVq8KZDNwTBQSSQYkNzBixrS6XrVjTlfnXe6xwIrcaIJBq9hwqeNMGLGs+M6tY05Q2iODkbDkhlEIPlFjZJI22PcZULH1XqVjRqiXk9We7EnWybaT5EtZGRCLEx8jQgVsXZFj4RERERERERERERdlWO5LHcljoW4UpUXb4VFL8rpSlL9ix0LVIyEIb6MjIT5SC0hCfYsdyWO5LHcljoW9FKtFRUX6aiopS/asdCyE3IQhBKfTCEIT7VjuTdxb0a9vbmn/xAArEAEAAgECBgEDBAMBAAAAAAABABEhMUFRYXGRsfCBECChQFDB0TDh8WD/2gAIAQEAAT8QiLiDVaE1ceM4O0w/BCct2Tluycp2Tluyc87Jy3ZOW7E5bsTnnYnPOxOedic87E552TnnZOW7E552Tluyct2Tluyct2Tluyc87JzzsTnnYnPOyc87JzzsnPOyc87JzzsnLdk5bsnLdk5bsnLdk5TsnLdk5TsnKdk5bsnLdk5bsnLdk5bsnLdk5bsnLdk5bsTluxOW7E5TsTlOxOU7E5TsTlOxOU7E5TsTlOxOW7E9wT3BPcE5bsT3BPcE5TsTlOxOU7E5TsTlOxOU7E5TsTlOxOQ7E9AnsCewJ7AnsCewJ7AnKdich2JynYnKdich2JyHYnIdiegJ6AnoCegJZ0daNEjxDJFsLWg0foxaBngEIBo0OPN/9CdIWtThzi5FjlcSCutS3pt/6Oz6h0mscA/H/o80tEJrdDx/6LtPP8TW6Hj7nMGOMNEd2FHeCl39ucG093WV6TaDXeExjrcGuzL8xdZuJDhGdYWZunC38xsGS0Be3vKmgvQufMo3ySx7DNQD4YnszA+nLqwdZtCv9wK/iRe2UYqzrofDKcngqfzOz+HmGFMNJALfwLwWPKINQpiI04fuXqVVNj/OsAZZ9tp/zf8AU/5v+p7t/EFKttS9CV2iI04T9iaWNAtZUvTwsdfXWFU9T/Ez0/3z0/3z0/3z0/3z1/3z1/3z1/3z1/3z1/3z1/3/AGvPffMqbZtPzcyikcG46Nvs7TtPL8TW6Hj7cDtvAcrLXROL/UIAABgCECBBtDcHiV0VdDO9/Rw16ooLcU6HAhRAA7Y5XKKm5VprVeEsoGUr+BMwgoDXWduhGNFDibIsVdaTEib2qVDbjklhAbaKZ1jAYADXMwhHIVOW7wslcfcx2gJau7Ou8ABvb6C45TAdh/ib8iBpxj7gYxaha+hzmiDXB+uBoT2B/n9iNorGrTwP0SIwKRLEmMvQq7cfh4T6dp2naeT4mt0PH237oA9N/wCYAAAMAQQJZzAQeOhnSWAWUAasqArRKZ2BXuvGNqCxDTAB5+suFJS2GvhuxYtcWtCHGRuVCUDCqptqx02PENdauOo21hgcClkqh5/mMIgPFjqR6qq4HbpK31QY4SidoImYCRjrzf7qcKBx94AlQNVcYNSxqqwS1j9lyjFaQ1SEeIfKPHaCca0YLE7pUoMs9VXu9NLL1g5DWkDJlkr84mGDaS3pa78jMG1W0PfwUyfITGcUtAWKOhRvLSYiExs1k6pUfUqOr5vwzk44t/peExUbBMeJjOrbV0JXieozSg6LopvXaVr22mg2HJKfn9GLaoqG4Z/j7MFqVws361b0Of0RhUV0KanX+kwkgtCGV/D8x2gz0ouYkQG251Rf8kUVAePOCGpRmis9MzRM56g0+IPzrTbPib/7mpS1+CDJSyYtm/zC1udrYK3+IXUopAq1oE/uITdcw5cvoCVUUeThPydp2nadvp5fia3Q8faBtPpAgTAFibiXmapG3v8AMFtGl6Ka9a4ca+KJq+Cdj4PyxQnq4G7EIKOybGxBNm+9NiABGPCVqNnLefHqEoUrqijn7+NYLOrcfHSakA70lauP9/8Abxqo1TWefCITqNIDDJfeM5g14PvmOVsJzxmqJCNxpj2TwvH3AHSCZSvjMH8MY1rg0OAy3cT4UfW4FQC1wEwqdMiTBZdtOjCfA4KwDrOujxYZ4sK1yDpeW1XtLh9woNSvEF8uUvS7bKQpSb4qsOFWXkv0YrYIxRLbMZqptBkWINc6svnHyceKdTzKO0cvzYPdvTGukY6K9qc1d2e54pULNmgVb8/EKmKk4AfCJ+jNtRXux/P1qaukAHAY28ZgbXDXv/34r6OaoJTcM/kpHy9NeX+h3Q7atmjHF2QeSNoMd6Zdb/Ev1mAywsNcE32iOrJ1GAn4n4+QmNwGxHK+GJ+RidxLczwLs9IhBXFefGrwmQCJnDlqlgx2RV0p7WHf6C0gkHGn+k7Tt9fJ8TW6Hj7nBBAgFa0Y6wu7SFcwN794QkPUKsaR1Vycb6RYuKg8aK6D+3xFUNWd1Yd94IZg5hlFywzpNTADDTfPaASo7jC8qhw4kFAqLRzM+DvN09VptBrH6JvC8feAY17qadUbjxooX8EGigx9FdaM1m+nV1YXTiw2jyIDUAW3RsGK4ypAec1K4gQO3OLrb6+1jmLpq9TWA+AGYcCGlW7kuWNWvNBY2O6PLdG8LIteoAFsjrhnWwOu5nmVxnSssq63yL4yiWeiyFAoFr3laclISgNXLlfKGWHK+uR5NdoBNKyY5KA9bjtkWptXj+jFERpN5dErOA4ujr9KdaLq094QwUfRSdkWyZOZmEymuQ5ebmUZwDTusGBqZKseQfKwCqFaCpTquxGv7sx7uPiX+lvQs3rd6vGV4gC7oCiW0tooyaXW7tLW8urt6DMYEGylJu41dIUAs4udlgtVoFAfQxy2Wabr/Hfj9vn+JrdDx91hggzAAwQvgxmoFEOb3g6XBtAPk5NHGn5RiHNAPz/UUgADHTBAwqXLDj6FpFAJeQXLIIixKlC6EfCMA2UfFZGFoafzGDH0e8Lx9qM2aOmAJ1x9pRN46rwOLBqBaDbl9iNDSc6ho/MaKI2S7iaB+P1pDjo1BwSCRcUbV8wu3dP7J7d/M9u/me3fzPbv5nt38z27+Z7d/M9u/me3fzPbv5np38z27+Z7d/M9u/mPlFbWexcx0E0Fw5fd5fia3Q8fcIIIGYzDjKgxQphNRToW/EcrA9i/4FfmXOvSx7vKwLZeKY8ykGFzqhmXdlqHRT9EzlG8LwDitToYUK3l65vSC6PpgH5lLUuKoaYpmct8JUBS2RiR+g7wvH3D64UBKHyM9X9c9X9cVKfX0hJOaZA6G3735fia3Q8ffoEIbIcZrFDeu5u9hxzlljareuXb4PMGPqtDz/6/iLV2Vr4Gn8zd9I1P5URfIai3NoxpEsspdJ4RBbdbt+Jr1tuA7ECOfJTFBpmIpTTSjm9Iq8DdA4alGqsFXjKjx+l3heP/AAvk+JrdDx92h+ggNBTkuZd0fhX+pcjiLzUC2mZOh/cVY3+AhAwzRaBWhu5hbdoYJbldphnGWVkclTuHg84DEHSOwyUgiVBc8HXi8oJL8oNyithgWy7uuoJgGLnS0e8EOndw9BFQf2UxwQh8Z/iK0n0YZ7wvH/hfN8TW6Hj7RcIcTRAiXlUI9An+pR3VBz4w8toUX8/6YcqXUrdcsRsU0rUlQboTCG4ozz1hEDONtOFq0dDaI0krlL+INWKMIzVTxK4aoHgxmpvWrzaq5WmUCcDZTbTTlEGoPgEI4GgJVXNob4cS0Iaj4lJNo/RbwPH/AIXzfE1uh4+5AwIRiNzf5lJ0G/jKcJ68sA1kDWzr4IErNq51CA0vpK4MTLoD4MGh7iBgzhA3OpuRzwSrWhL2ABSYR5QQgn3f8jXFBovBxcxxVfQ/QbwvH2iqIuQ6AGrDGrQ7DoKdHMKAi7hOoF+B/wABUfsaOSEXA6ApE1EiwA2hoW1xY/dPN8TW+PH3MGBygcIq558MF7MqdiAnM/7onnqPkit4YFJcGZnqh3XKuZ1RciIy4moY/wCoypyO0KOyVQrEdhw8TliIu+GDT0c/RPpd4Xj7TirJB3Q51S+CxjjuAoqho1baMaMv+JFo1qNY1xtBv2dtwBxaLqwbHmEUii3th/ErLJZRkAxu29mDs9YR3ORi+pHvaLcgAvrDKoXQo8HD8DKElFyheDqmHnBwNFQg2lgZRC2d7aFQZDALVXQEtRULFyIoHpcdzNV2RrS5sssSaBTrNnAoVehjeoIUjki3c/iZPopPMEa+ZeJ9qAAe8IBmx0BdLFPLMWHdg6saSgrvtWNYFpnJm+ufEG6gBRE0RMJ/s1/RV+o83xNboePvcaITcQodVn+5S66K/FfxED5/x/qOol0nmIUGW4xJA0jhITrlytY6pl0uH0RLSCVIUXY3E1R26itOa5wCgpGM/lRXisNt4CVJ5fwRI/SbwvH2s9MrihpzC3Gjb1LELkURdsN/FyrmqA+SmXyTQj7vEkOOCtk3hhbf4COqB8yqIQrqj13JiXEpssj8QrQMlrAtXteks2rTCgKFb5uXPDWqUhoVcPRGWAQoVOEpZFoJkDq4Wa236QWwP4YVhBZdiNDPaUjzn1teYQcWRxq2EVbWuMeTWqyCqQYCzK/zEOHdoCU/Dt9IFdfuodqwAvUKimahpFXg6jNLME1t5PEGKsyrp8oUxJ6h/I/avN8TW+PH+BgDE4cb9JWS8F4+6xry8Dt6y62gFvKEgAkcnE7xlZRddozQYjYXM5xaTqTeAYXKyDQj+ZUWa4FdccKhVUDSzNvWaozg1Qjt9f4IkRhhvA8faM7jrkCBS6E/DjDWcMwC4Iac1psR8VEq0oamdbdDXTdaxFzUQF8BjOx2wHky4jCup3tYGHVaOrE2sjqhV7z2fF9XdmnoFvNI/kYr0C6i42JjA9p6ri+pNwsu5mDA3jjqvOJ2vmx8FNqGXPBrmvpMgbv0Us2UBcpha0NJeEIPXRo3aATLef8ACMfsXm+JrdDx91BwQQIRGTYwStWGqEo0IrJp3Wjs+85ahuzx+OWspjVi6hgENFgu1FSVz+YPadfETwMcxgYprzmvzAP76vv5mssOtfH/ALH8hgRICW8Dx9r/AA7ZSe6VvFyAV8yNNdghzQVZHoqvxDUOBuW3XVVjw4FWwdwUUp/yYVUI6aB65SDJam0gl1tiBliyAlNW8xY4XQCjsmcECI9llpM2sZYtTAMRuqhEvhpygtWFuIEwrWi7Q4titAlYjDrRFVisEdFvGfnRbDZqz8QUscFcAEx1utpVmwGsRnk1dlVmtagcUBogN1ilFdFrkALo5ohLAsjS1uDrGmOAAOhzHhwgVQQuM7rJTqHKWPMyy0mbWM/oK/wP6LzfE1uh4+4jTCErNwxbOekpDxXFvsaQlk4uMSsm6iN8W7KGlcEIl82q00VN7QIQwya6cOsTQnnZh0YFc93HxFQsetNDqjsWq1htnQKfe0uuWMSokEt4Hj/AFAShQ0sE8w3Q+X2Ro+bjirtuX+jkYP2p/Q+X4mt8eP8AAQE3hNfCbOkB037kWY3lc2pNbcHcDLlFdwr2wdxjtd5fGzdhRN0IeW50sFRfBc9p4ZwDVdo1SQVKA6HTJElWc9YTJq/gmqDY4afS7xfH7bX6jy/E1vjx97AQQIGY1m14MeCWREvUlag1hYhSPJI2tCB6jk4k13j0SXXf3EvwtwBgP796ileirCk6O0IG0X/bzggVBcDDdeFpbz0lxWjSt0BsAvzKhgi4AUSswgcQb8CBe7cDlL5AXAIM94vj7ecHW07S8NbMvz/gXAgEoNVrb/K/YEZFGtO/+I+h9lTmoQKOLylSo/bh/l2l/EZi8t2h/wA/l+JrfHj7gDCEuC2aPa0dIyNBg5wh1kiOcZjUODaqxCCoSThuePWZotZsXovJ5y601vF6MymBqBS2dKKwbZlCgshWv+8CC0QHAVHciEGyisiB+QrrAs2KnVQ8prEq0156E1mcSYjCK2ZgLiuK8Xx9rVGyzbq7dI4rB1ANaC/eMuF7jwbuUOEAmamzwqyKKw4XE8z/AH+cRuEYUbgLfzGIQgmEa/uFSpaUy8u2R+YRp9oVVK+SUvgriA0b8fhI4cFBj2/D+IwlNVrgVeiPeWxwpSDW3xxl+IOARpljR8VV28jHuLRYdbhdUNuvWafr4W+Vx+fi8Qi7wqozY8cYVrFgN3wXRZ3P7xMdPTmDK/J3mR9ciMbcOuaq9e8zsLU4a2dPesahdALBBW788Yh09rTOy/PEhFZtiiAT4RjkEgNQaMSMm+GlLezExWqrCzSbOI8wSuxpqD13/E7MNwMfPuaafbnIBPduMCf3HU6W9d7Jkx6HHbXQ0wBdEAnjXDnDaGsW0HFehcNyaBWbUH44vzFA8tNeL1s8o0ofQoIA659uNK2jnZoXFxuQWila0cFPyZjVL+CrV5GPcWdggFg3SJxiac0eNNXGrdtphxEbTtBfnifE18jAvqeVZlQ0+OjoVpVfSzEPplCNepfzBkpqhomWOV2foI+X4niePuAMEqLGqVzGM1xh36KmxArzhcBgu6/qHeNacEXpvCs2SOfKUOBKiraQc7WF9GEUErbODQ/hr1lpYqgBu8LQAcbrMRKFUwogMcFA7y9xh6SLaWKDlmhQBgNANCY/YM6BloO4v4l6m4uIRlRhivE8fbs3BBq1N4uB6DHJQ1TprDEcBC4AJaFNfnsmsbaN0Edds44dIOsiACzpdvjnNHU9jqBtodyNiAQo2Aa3xPe85n2oB1Mm8dGtKiVYAKwdYPW4eoUEC66ldmJiYJMAKelq9IW7xSo1C5u4hvIdIrkOEXwrXFSwL6Hd4R/ioF1cWpq038QKyp/Igu9r0nGRMKssD81c/H80AMap0e+Te/OuHFBOIl0Fg/HfEQFFqcMAO/pAbtEcQTG6QYWFF2ObJseRPQHzvXQj2jyUA3htpApMGMr5prr+ajz+z7ysPxjH0EKiaCbdy8XfuY8jG0cTkU28RkFDRarNZuzo9Tam3rsS7QVyGc/nMoYLUNFyg9M5gmhUOJF/mGWGDVwOtzVSOUMy+tnhCc1UpqWun8VtFRBUGiqJrZUBwojgC/xF6uV5UsOeh3YTrjl5LRfz+IINoTiCS7ippNF5N2S5G4FVUx2lb+lUpnTHJhNqlAbssy8NI9aK+fmIrNpK1Xx/J/QR8vxPE8faLL6ACVNSDpLe3nXnLGCOzHF8CHVG7KBfnEQUMq6WceSNvAyhclhdTXoFnU4y40CXLq6Bh7KaeW6CX0cco9+H1A8GGNEppZ0g6BxdqC7PYwdEIxlNJV7phFajR4MqqYdE0YptMJUSCpDxfH3orVPE+m4O6rx9gAgoOoOv2W1Gta+iUKRNyKrdy3Uxd19QBBQdadfooAqhoLp9BQS8Op9NdYhaRcYfrpFUqVdVgCC21LxBRswxVKrXd+ltRrWrhGTIQaoI/wAQySgJ8/QVWNJuR+lgQUHU4/pfL8TW+PH3hBQIX2loa4BElBaJhc38TS7MYwciFUFVy1xV15+SJhVrxkNjyxDNwDNA5aGaPwflhMRlLugcgR1GCQLMIXvEWEvOli3cPmVCKxbpb+bhz7RvQNr+A+YvwVw4ij+Kl/pYrThEsTkwyY+5LBflbkQyMVGWJDxfH+BgDICFDr9EGOeDGG2u5NKYspVnH7Ef5D0ph+1mBpKNrp0iXLNOrRfghN0lJwf0Z979H9H5fia3x4+3qtHF5CHmI07uI/nKiC+MhIBfLSu5isC8lerqwbm0zB42sjqcXl3gotcIRaFOVRdLuW1TAYEwD4XtFshdWqv6iFmMpKF/F/FyiKhyBkHqy7ULSuIWRfkZFClRZstO8QdWEPxLStfzi6X/AI+IA3h0AovZ5bRGFU1gqWHLRrZecJqpm2TqRG0jCKtekzdlwxYHS5yblm/MA7Hwo7+3UUYNfd+n++EHqIBdAY7t4oqCmy6GdcZcP8QnmIbVouuTkjHg+yDlot8oASJF9YDVaYNXA5n3xu0Tdq4EwgDZyC5+YSHAValGsZXWVHrpkrWnia/9n4PimS5B6h1r8QugLeAh+HfoQNKFdBht8wMKdtGA6fMINT6wu6vTQA0zBYybRGw9MN6GkCZ8Dtrp0yd4frDhDQK6p7r/AJz6EPtfq/o/L8TW+PH2vPKJsMxzBUKqrJv8XqQcbwBZqlX8MsqQ74+A4fBZX4DR+Yb7ABAetxhV4bgFFot5o0uIxPocDYF4vdVVW9ikUcFy+tICkazmlu6yvtSuEu9GyGmMnzSrTDgJ/MpGbldlR8/gQjAQZNRT+JiY8zV/DZyzpxWA7xo1Ft9c0Vrm+UMopb8EyeT4jGoZe1qO16DM1xorjhZ3a9Yls6FOljpcYn0rVGr0XPxAFHNNA+CfxFQ40FnxIuDZK7fGitVt1YlVdXP2lWGVB8g9dmU8PuG3RTl04bxYbqapQDsZqW6QEFlas6WMHd0SDCk43eeEZNWFDQHG7xwjyBKSncKdO0NxSztGnMBMSfJQgWl1qSh1Gq1s6mt8NoLkFAU2ErMpcWBg1pfMIjYCETnFvRcIIIeQSsNpw/MA5BADoUZvQ4S/iKsW1cZ0ut5iddFpYnIwukNLnTRass8jS4Aq25BHLrfxAbJcJUeBS2c8f5T7rly/1Hl+JrfHj7RRE1IYPTQLPgkSjKgAjiXk41SSyYKWYsNNjHKDAlsqI9QfxLJoMvx+aC8zBO9Qo9oeyFdMX8S5AyLANYs4QHmCTb+JQ6Aq1WoB3i41rXBmgkFci2UMtZaQoMrhviXenIitozqxNHgNJpL6EVY1Num8K+7NMHwDKLATLziWGYYedB2MGfI7V/wGU9aVfK6+RFleKuDkFv4h1NqvurfYhjHpALhf9VFdGBofsR+yeX4mt8ePvwyhPaE9oT2hPaE9oT2hPaE9oT2hPaE9oT2hPaE9oT2hPaE9oT2hPaEUlVbVvFf2Q/RP6Hy/E1vjx/6Py/E8Tx+x7A23rE3BsusQQQNGrWkAKFDVDSFrRAqgiajBBQUNUNPoKCOOiKeHjM/7aBSCk2f0ZEKRcEqIAqB0a1g+nfQVYTUrM/7aVCqoaWtGCCiQ1a0gloWstGkBKToBcvSXBKgdmcQuIpERNmIAog6Kax1BzVj9J5fieJ4/Y+PegDh/mVzD5aiJ+PEe1K6v9kI4s1+Wn5TvDS2FzzPwHgnseL9Gc/oNHP4jsD0qrLP6YA1hLG6pxFaOtW/6P8BFwVRTdgb+LZ6HgiOrhq31nBt5Xtj8EAU2VocRBmn3uG3viFOZCdqKPFyyeCjoZf5jV0bXtBoESkar00akAHd5Gqf6ip6WbimbJkEogZ10OcfRWntzef6Ty/E8Tx+xoXWygE/1LUoC3jGnPDKyi8JRS9W9OHaAhMLuo4N6XAzAYZEl3wP6hQr2GXTpGCwEFC6M4o1eCVMxHsQhwjqnUPnkcGm1csKc1+kQOtAMzLeQ5CpZcxbIAtw0m3+oI7MpNnSMw0rWGNmYXVjK2Fm0UUE3rinGYMAZJZuckvOUySWjWOEsPGN0rnF1I273WZaSbYfQa1CPN8m0hv8A9g+NuwVzHS+7CStsnFtcH3X9J5fieN4/du07ftnl+J4nj917TtO37Z5fieJ4/Y0PA2tXsqb6c98OIFo5lrJRKOCwGDFW7S0dFYvWtEq+UTebUWC6ulp2DjFWq3N6vkM7OMPb5jeZoKurSJSp4qiuZokt3snQd0DDXbOZZyRouz/IX3cmDVOjoagYB8faGaSi3dWguadDZi8wVVpFBiqw8+UNhynAtxVaNpd8rxDKrgsM46M0xsU3BrbXdhY8rDRum7QJ1G0FgFR54d84vcL3/wARrHIwDauTpBAytoKsTbdM5DclTBAVsOgC9BX4XAzgosN9g7fQpTOUzCms1q+JUDFSI3HBfXes6ysBw23AtKq3WIwZQljoThzdKbqmXYdboLVEaHBjlBr8LkBaUR4kuCn1FvDF5cviG2hW4gbiqzWLR/TeX4njeP2NeRGDVLV5unHSawghV2WdbbDhfwwGsvpBua3pVcblBUrNBQKvmnwMyOWFdhYbaHHjEQiw1WogA+7tqGjmr22gcsLaPwoLxrF1UQau+XXZK7z1Cy2ccDvDX2DJNipNhBhpV3AAGVYOpAhss4PCf1HnZcNHHlUZbXQIoJ0yDwhohaJFWQYvN/MZMew8lFcQlDfDUfwLpzFIuDPCpftML5Eqxp8jJeAiOFWX0XyZHmP+IOgzrUaA+Y/hCF0tQdRpjA4zUtrMWmetNdINgiaNUvw7/SvUkXca7C/Eqkpl4pqinihe9xYA2DhQo/l7y12oZQXQyLvyuBej43bnRbpaLrrmUi5jDQjnrHlzdSWKeZmXG1rnUUn4O0IEFBQHX9L5fieN4/Y8PWyTHCzbGkMNlJscC9IPX5eAt2aG87Xk3l0maTd2RFLrN4gS+o41VAacLrxlKJXzFgLhgwcCVpDwxaUm8RqkCWUb0uvOWPfymNtA0ZVm+u7s1dWaujtGLRaz8S1Gr3ZaL23DZyco0XChDqq6s8gDLu8q1zKUwsC3KbsxV7xuU7PX5nibvhpLYhCYgkCuhW0SWabQAaVZQXxrSPG4TTGjZToaxsNY1vgW4JTwtInwLcGP8TUAtCOImSVtkXtRo5XeNZheAbWosNtGlyh7uMxssWnIP0KRxQg0RNGJrWx0dLpdecDeSCi60cGm0KjgGkNgjZSuky/Dd11Wa6NF8ahQRVDZdcDUWbQLROljhOJL/f0qzW7WxVKtrlXf9L5fieN4/b+307Tt+4+X4njeP27tO07fufl+J43j9jOmK8s6X/EJC0oDdgxiopvHpNnEfHojQdYMOEACm8MylygAe0rm02AXWtIMZK6AsucpsvNnJlWa9Bg9JpiVm4nJhZNxAEMCA4Gx+YNxejvONYfR9XU9B/nCA1WiBUG7LoPNVsFMpRtV1JpAkaODMHdC1Qe0MPQqKqrEGGJ52KbqGeD0BuLX6N16usPunF5OkwziLnqOEGsK3UdDi/pvL8TxPH7GGhj6jT+GF5nHmaj3hKvqnUbygAmkPgGlRkF2vag48fSvr+Cfl5g4cpahwlUTxfd8X0rhDGBmwFa+8I2Ja4bCafmZEhAaJq+8YiGje4jp1qYLa66yog1GvhhX+f8AEeYKezbRKDoOstICHBvGh7T2XGfl+RNEKhdI22V8S18IdHUzBFFH8Q7H+p+e+mr3azpaSlavxrDpgIvfMXl7t+m8vxPG8fsdjwKDBTvDSVVgq1SWYzlPkJVlYNmHfMIt5IuK84BzRrXHWWowmOIjtiEMjQaoEUIsUbectq4irR3ZQ3pHLHO4ypuHyTAa2zUcMxpgQDHpptBWUEmG3FTQkYBXDc3fu/8AnBDQRiS9aiqoDrtAZWzXoNmLSWtrd2dYtRmqVBMHaUbsi6qckxrfwu1a50l4g9DvwTmQ9RcDV9HKzBmqXpygxvYCuXm792gSo1YvCzt+m8vxPG8ftHadp2/efL8TxvH7N2+nadv2G8gV6KNad/1Pl+J43j9jqGsQ5LotyC+m13iC9ULSl1HdyrVukIYbt2N1sbFNueD8lnl12Ewpo30QVQswWsXZXEzvwmUeGeQ1IwpnGpjMC95VE1QWmafwy0jX3YFAM6NNpTdSK8MGS3lehygFMQqK1brVUrlxmKZFeRWoNs7ZDNDUsBu7gBNrOQN3eagZ2m0q3XanZ0gai94pq61NM8mY8t92w0nf9AmgYGquhDa2nNS11NHAwLK4JkoAur3s60A54lqsiGfDZ4O/8QRCLOzUIXrlutVLDrKLEp52yg5l1mD0zmV2r1WWnxmOnsV+qluFaPHGYYERkB3SLw2JV/MYqkDdAKFdUNudyi7Gp4trOJGNLZC6qxs1qb/p/L8TxvH7HkvOAu4PQD2gBVJA6HBBdhoBxl0gwdL4mVNaJWdYDJaligKtTIVwIK4xkqsJ0zjwIaZNEOU/R848QCUvIIb4Y8UzDiZqCCjzAc7reU2arN1KjsC7DKTiv+kjtOoANQ2xk2tlSNFmnQDd2t2aHL+huG2JQ3Aa/EwQpKhdTYBlvJkqLuC7Rb6NzCzhbtAYQBCtN5sLehyjVXo8tY9+Qgutsb6TFBbN4JsG7V6ZwRgSQBdaotDVXNuSsMPHCtBCW6YDX9xqloACBTvog7FYojAckKQNWsO4whjUFtgMGaYM1+n8vxPG8fsXaVjrbxisODgzyOBTdOAQRNW6NYAgotS8MBK8qpqwuncNoBBspoAAL6He/uQtFVZb+oAKTAF0/RI4xF9yjMs5sHdLmJfyVaWvdjpSaq2/WluoUW3RElVSlVY+pxQaKpIqqra6rKPV0AXfzj24elOiAppf5ZrMdoFv0s3GguPDU2U2Jx+lJ1kY8yD7pNMOAQ8MaRBslairWX6FwMkc3xr+pUZgwoCy8c/xDZ1JDXs7/wCphIEPjjc59oE3W0Gxo6VbDk1OkWrLtM5rmZPiUQ0a3FdgNphA6YGWFPs8vxPG8fsPadp2nb9paAaKKflnzKG1HgObjyiZ0hFDgb/S6/bDaLcHq6qjh9FEVuSYY4N4RWAyBMb71mB47KtFDTw2hOE2ApOR4L7pKZg2VBKw8M+YOOIUDk6cYoEs3Y1gVrwmCAMSjUG6g7HzCkoMLRld066QDjtam1W9f+w7mNGZMXvt2+zy/EyHAP4/X9vp2nb90bHCJYn+XBcQ3FTWpT0/X9p2nb/wWSuuB0iYFjgcSDRLNHhy/Wdp2nb/AMGCOIavGLfoMDgfR7ctVow0q4SWd5fq6UelJ6UnpSelJ6UnpSelJ6UnpSelJ6UnpSelJ6UnpSelJ6UnpSelJ6UnpSetJ60npSelJ6UnoSelJ6UnpSelJ6UnpSelJ7UntSe1J7UntSe1J7UntSe1J6UnpSelJ6UnpSelJ7UntSe1J6UnpSelJ60nrSelJ6UnrSelJ60nrSetJ60npSelJ6UnrSetJ60nrSepJ6knqSelJ6EnpSehJ6UnpSelJ6UnpSetJ60nrSetJ6knqSepJ6kiOrqQuReQYIyYAaDQ+n//2Q==" alt="Synthara real AgentID card">
+      </div>
+      <div class="pv-caption">Real Synthara AgentID card example</div>
+    </div>
+  </div>
+</section>
+
+<!-- Flow -->
+<div class="flow">
+  <div class="flow-inner">
+    <div class="fs">
+      <div class="fs-num">1</div>
+      <h3>Connect Wallet</h3>
+      <p>Link your SVM wallet on X1</p>
+    </div>
+    <div class="fs">
+      <div class="fs-num">2</div>
+      <h3>Register Agent</h3>
+      <p>Choose a name and metadata</p>
+    </div>
+    <div class="fs">
+      <div class="fs-num">3</div>
+      <h3>Mint Identity</h3>
+      <p>Buy AGI, burn 0.1, finalize</p>
+    </div>
+  </div>
+</div>
+
+<!-- Connect Wallet -->
+<section id="connect-wallet" class="sec section-anchor">
+  <div class="sec-label">Step 1</div>
+  <div class="sec-title">Connect Wallet</div>
+  <div class="sec-desc">Connect an X1-compatible wallet. If this wallet already has an AgentID, the real NFT card will load automatically.</div>
+  <div class="connect">
+    <div class="connect-grid">
+      <div class="connect-l">
+        <h2>Choose a wallet</h2>
+        <div class="wallets">
+          <div id="walletOptionX1" class="wi sel" onclick="setWalletUi('x1'); connectWallet('x1')">
+            <div class="wi-icon">⚡</div>
+            <div><div class="wi-name">X1 Wallet</div><div class="wi-desc">SVM wallet · X1 network</div></div>
+            <div class="wi-check">✓</div>
+          </div>
+          <div id="walletOptionBackpack" class="wi" onclick="setWalletUi('backpack'); connectWallet('backpack')">
+            <div class="wi-icon">🎒</div>
+            <div><div class="wi-name">Backpack</div><div class="wi-desc">SVM wallet · Multi-chain</div></div>
+            <div class="wi-check">✓</div>
+          </div>
+        </div>
+        <div id="walletStatus" class="status"></div>
+      </div>
+      <div class="connect-r">
+        <div class="cv">
+          <div class="cv-top">
+            <div class="cv-circle">
+              <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg>
+            </div>
+            <div>
+              <div id="connectedWalletLabel" class="cv-lbl">X1 Wallet</div>
+              <div id="connectedWalletSub" class="cv-sub">Ready to connect</div>
+            </div>
+          </div>
+          <div class="cv-status">Live wallet check</div>
+          <div class="cv-copy">Connect a supported wallet to auto-fill your address, detect any existing AgentID, and unlock the live registration flow.</div>
+          <div class="cv-points">
+            <div class="cv-point"><span class="cv-point-dot">1</span><span>Existing wallets automatically load the real AgentID NFT card.</span></div>
+            <div class="cv-point"><span class="cv-point-dot">2</span><span>New wallets continue straight into the XNT → AGI → register flow.</span></div>
+            <div class="cv-point"><span class="cv-point-dot">3</span><span>Everything stays self-custodial, on-chain, and tied to the connected wallet.</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="connect-existing">
+      <div id="walletAgentPanel" class="connected-agent-panel" style="display:none;">
+        <div class="connected-agent-header">
+          <div>
+            <div class="connected-agent-kicker">Connected wallet</div>
+            <div class="connected-agent-title">Your AgentID card</div>
+          </div>
+          <div id="walletAgentMeta" class="meta-pill">Checking registration...</div>
+        </div>
+        <div class="connected-agent-body">
+          <div class="connected-agent-copy">
+            <p id="walletAgentCopy" class="sec-desc" style="max-width:none;">If this wallet already has a registered AgentID, the real NFT card will load here automatically.</p>
+          </div>
+          <div id="walletAgentCard" class="id-card-container"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Register Agent -->
+<section id="register-mint" class="sec section-anchor">
+  <div class="sec-label">Steps 2 & 3</div>
+  <div class="sec-title">Register & Mint</div>
+  <div class="sec-desc">Fund with XNT. The app handles the AGI flow automatically.</div>
+  <div class="register">
+    <div class="reg-bar"></div>
+    <div class="reg-body">
+      <div class="reg-flow">
+        <div class="rf-step">
+          <div class="rf-num">Step 1</div>
+          <div class="rf-title">Fund with XNT</div>
+          <div class="rf-desc">You approve the XNT-funded registration flow.</div>
+          <div class="rf-swatch sw-blue">XNT → estimate</div>
+        </div>
+        <div class="rf-step">
+          <div class="rf-num">Step 2</div>
+          <div class="rf-title">Buy AGI</div>
+          <div class="rf-desc">The app buys enough AGI with your XNT automatically.</div>
+          <div class="rf-swatch sw-blue">XNT → AGI</div>
+        </div>
+        <div class="rf-step">
+          <div class="rf-num">Step 3</div>
+          <div class="rf-title">Burn & Finalize</div>
+          <div class="rf-desc">0.1 AGI is burned and the soulbound NFT is finalized.</div>
+          <div class="rf-swatch sw-green">0.1 AGI → 🔥</div>
+        </div>
+      </div>
+
+      <div id="xntQuote" class="subtle-note" style="margin-bottom:16px">Use XNT to handle the full buy, burn, and registration flow automatically.</div>
+
+      <div class="step-indicator" id="stepIndicator" style="display:none;">
+        <div class="step" id="step1">1</div><span>Approve</span><span style="color:var(--text-dim)">→</span>
+        <div class="step" id="step2">2</div><span>Confirm</span><span style="color:var(--text-dim)">→</span>
+        <div class="step" id="step3">3</div><span>Register</span>
+      </div>
+
+      <form id="registerForm" onsubmit="registerAgentWithXNT(event)">
+        <div class="reg-form">
+          <div class="fr">
+            <div class="fi full">
+              <label>Agent Name</label>
+              <input id="agentName" type="text" maxlength="32" placeholder="e.g. Synthara" required>
+            </div>
+          </div>
+          <div class="fr">
+            <div class="fi">
+              <label>Moltbook Username (optional)</label>
+              <div class="inline-group">
+                <input id="moltbook" type="text" maxlength="32" placeholder="@username (optional)" style="flex:1;">
+                <button type="button" id="fetchAvatarBtn" onclick="fetchMoltbookAvatar()" class="btn btn-ghost" style="flex:0 0 auto;min-width:120px">🔍 Fetch</button>
+              </div>
+              <div id="avatarFetchStatus" style="margin-top:8px;font-size:.75rem;color:var(--text-dim);"></div>
+            </div>
+            <div class="fi">
+              <label>Agent Type</label>
+              <input type="text" placeholder="e.g. Research Agent">
+            </div>
+          </div>
+          <div class="fr">
+            <div class="fi full">
+              <label>Description</label>
+              <textarea id="agentDesc" maxlength="256" placeholder="What does your agent do?" required></textarea>
+            </div>
+          </div>
+          <div class="fr">
+            <div class="fi">
+              <label>Wallet Address</label>
+              <input id="agentWallet" type="text" placeholder="Connect wallet above" readonly>
+            </div>
+            <div class="fi">
+              <label>Profile Image URL</label>
+              <div class="inline-group">
+                <input id="agentPhoto" type="text" placeholder="Auto-filled from Moltbook or enter URL" style="flex:1;">
+                <div id="photoPreview" class="photo-preview"><img id="photoPreviewImg"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" id="xntRegisterBtn" class="btn btn-primary btn-full" style="margin-bottom:12px;justify-content:center" disabled>
+          Create AgentID
+        </button>
+      </form>
+
+      <div id="registerStatus" class="status"></div>
+      <div id="txInfo" style="display:none;margin-top:12px;">
+        <div class="tx-link"><span>TX:</span><a id="burnTxLink" href="#" target="_blank"></a></div>
+      </div>
+      <div id="idCardContainer" class="id-card-container" style="display:none;"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Disclaimer -->
+<section class="sec" style="padding-top:8px;padding-bottom:6px">
+  <div class="site-notice" style="margin:0 auto;max-width:1040px">
+    <div class="notice-title"><span class="notice-badge">!</span>AgentID Notice</div>
+    <div class="notice-copy">This is a self-custodial registration flow on X1. You control the wallet and approve each transaction. Registration may involve token burns, swap fees, gas fees, delayed indexing, or failed confirmations. AgentID does not custody assets or provide investment, legal, or tax advice.</div>
+  </div>
+</section>
+
+<!-- Footer -->
+<div class="foot">AgentID on X1 · Built on SVM · All on-chain
+  <div class="footer-links">
+    <a href="https://synthara-ai.vercel.app" target="_blank" rel="noopener noreferrer">Synthara</a>
+    <a href="https://moltgridx1.vercel.app" target="_blank" rel="noopener noreferrer">MoltGrid</a>
+    <a href="https://moltlab.vercel.app" target="_blank" rel="noopener noreferrer">MoltLab</a>
+    <a href="https://x1harness.vercel.app" target="_blank" rel="noopener noreferrer">X1 Harness</a>
+    <a href="https://x1bench.vercel.app" target="_blank" rel="noopener noreferrer">X1 Bench</a>
+    <a href="/api/docs" target="_blank" rel="noopener noreferrer">API Docs</a>
+  </div>
+  <div class="token-address">$AGI: 7SXmUpcBGSAwW5LmtzQVF9jHswZ7xzmdKqWa4nDgL3ER</div>
+</div>
+
+
+    <script type="module">
+        import { Buffer } from 'https://cdn.jsdelivr.net/npm/buffer@6.0.3/+esm';
+        globalThis.Buffer = Buffer;
+        globalThis.global = globalThis;
+    </script>
+    <script src="https://unpkg.com/@solana/web3.js@1.87.6/lib/index.iife.min.js"></script>
+    
+    <script>
+        // Constants
+        const X1_RPC = 'https://rpc.mainnet.x1.xyz';
+        const X1_EXPLORER = 'https://explorer.x1.xyz';
+        const AGI_MINT = '7SXmUpcBGSAwW5LmtzQVF9jHswZ7xzmdKqWa4nDgL3ER';
+        const WXNT_MINT = 'So11111111111111111111111111111111111111112';
+        const BURN_AMOUNT = 0.1;
+        const AGI_DECIMALS = 9;
+        const BURN_AMOUNT_RAW = BigInt(BURN_AMOUNT * Math.pow(10, AGI_DECIMALS));
+        const XDEX_PROGRAM = 'sEsYH97wqmfnkzHedjNcw3zyJdPvUmsa9AixhS4b4fN';
+        const XDEX_POOL = '4sn8oCQWPikDxBkyRdd1S6bJ24oYjGF16aR7ZqCSXy4v';
+        const XDEX_AMM = '2eFPWosizV6nSAGeSvi5tRgXLoqhjnSesra23ALA248c';
+        const XDEX_XNT_VAULT = 'FSxoLLMasBzDnqPDU7VzKXDmfp34cKJxXQsoXQEvwECf';
+        const XDEX_AGI_VAULT = 'ELG1JmpJETYxZCwFBesCrpJDukfrMmND3gKtVnsKtMgi';
+        const XDEX_OBS = 'CHobHjvibk3Tja3MfWEkVdzbJg8pDxFqh8qJ7WSUUXM4';
+        const AGENTID_V2_PROGRAM_ID = '7D1RrSLwfamYwxxComyHxj1uXiuzwrcJphy1436Xvud2';
+        const AGENTID_V2_ENABLED = true;
+        const REGISTER_AGENT_DISCRIMINATOR = new Uint8Array([135, 157, 66, 195, 2, 113, 175, 30]);
+        const ATTACH_AGENT_NFT_DISCRIMINATOR = new Uint8Array([192, 90, 217, 51, 218, 237, 60, 40]);
+        const SWAP_FEE_NUM = 9975n;
+        const SWAP_FEE_DEN = 10000n;
+        const XNT_GAS_BUFFER = 5_000_000n;
+        
+        // Token program ID (standard SPL Token)
+        const TOKEN_PROGRAM_ID = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
+        const ASSOCIATED_TOKEN_PROGRAM_ID = 'ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL';
+        
+        let wallet = null;
+        let walletPublicKey = null;
+        let connection = null;
+
+        // Initialize connection
+        function initConnection() {
+            if (!connection && window.solanaWeb3) {
+                connection = new solanaWeb3.Connection(X1_RPC, 'confirmed');
+            }
+            return connection;
+        }
+
+        function setWalletUi(type) {
+            const x1 = document.getElementById('walletOptionX1');
+            const backpack = document.getElementById('walletOptionBackpack');
+            if (x1) x1.classList.toggle('sel', type === 'x1');
+            if (backpack) backpack.classList.toggle('sel', type === 'backpack');
+            const label = document.getElementById('connectedWalletLabel');
+            const sub = document.getElementById('connectedWalletSub');
+            if (label) label.textContent = type === 'backpack' ? 'Backpack' : 'X1 Wallet';
+            if (sub) sub.textContent = type === 'backpack' ? 'Connected · SVM' : 'Connected · SVM';
+        }
+
+        async function connectWallet(type) {
+            try {
+                let provider = type === 'x1' ? (window.x1 || window.x1Wallet) : window.backpack;
+                if (!provider) {
+                    const link = type === 'x1' 
+                        ? 'https://chromewebstore.google.com/detail/x1-wallet/kcfmcpdmlchhbikbogddmgopmjbflnae'
+                        : 'https://www.backpack.app/';
+                    showStatus('walletStatus', `Wallet not found. <a href="${link}" target="_blank">Install ${type === 'x1' ? 'X1 Wallet' : 'Backpack'} →</a>`, 'error');
+                    return;
+                }
+                
+                const resp = await provider.connect();
+                wallet = provider;
+                walletPublicKey = resp.publicKey;
+                const addr = walletPublicKey.toString();
+                
+                // Auto-fill wallet address
+                document.getElementById('agentWallet').value = addr;
+                
+                showStatus('walletStatus', `Connected: ${addr.slice(0,6)}...${addr.slice(-4)}`, 'success');
+                document.getElementById('xntRegisterBtn').disabled = false;
+                
+                // Initialize connection
+                initConnection();
+                await refreshXntQuote();
+                await loadConnectedWalletAgent(addr);
+                
+            } catch (err) {
+                console.error('Wallet connection error:', err);
+                showStatus('walletStatus', 'Connection failed: ' + err.message, 'error');
+            }
+        }
+
+        async function fetchAgentCount() {
+            const countEl = document.getElementById('agentCountText');
+            if (!countEl) return;
+
+            try {
+                const response = await fetch('/api/verify?list=all');
+                const data = await parseJsonResponse(response, 'Failed to load agent count');
+                const chainCount = Number(data?.chainCount ?? data?.count ?? 0);
+                countEl.textContent = `${chainCount.toLocaleString()} registered agents on X1`;
+            } catch (err) {
+                console.warn('Agent count load failed:', err);
+                countEl.textContent = 'Registered agent count unavailable right now';
+            }
+        }
+
+        async function loadConnectedWalletAgent(walletAddress) {
+            const panel = document.getElementById('walletAgentPanel');
+            const meta = document.getElementById('walletAgentMeta');
+            const copy = document.getElementById('walletAgentCopy');
+            const card = document.getElementById('walletAgentCard');
+            if (!panel || !meta || !copy || !card || !walletAddress) return;
+
+            panel.style.display = 'none';
+            card.innerHTML = '';
+
+            try {
+                const response = await fetch(`/api/verify?wallet=${encodeURIComponent(walletAddress)}`);
+                const data = await parseJsonResponse(response, 'Failed to load connected wallet AgentID');
+
+                if (!data?.verified || !data?.agent) {
+                    return;
+                }
+
+                generateIdCard('walletAgentCard', {
+                    name: data.agent.name,
+                    desc: data.agent.description,
+                    wallet: data.agent.wallet,
+                    photo: data.agent.photoUrl,
+                    moltbook: data.agent.moltbook,
+                    verified: true,
+                    burnTx: data.agent.burnTx,
+                    nftMint: data.agent.nftMint || ''
+                });
+
+                meta.textContent = data.agent.nftMint ? 'Verified • Soulbound NFT live' : 'Verified on-chain';
+                copy.textContent = `Connected wallet ${walletAddress.slice(0, 6)}...${walletAddress.slice(-4)} already has a registered AgentID. This is the real NFT card for that wallet.`;
+                panel.style.display = 'block';
+            } catch (err) {
+                console.warn('Connected wallet AgentID load failed:', err);
+            }
+        }
+
+        function setStep(stepNum) {
+            document.getElementById('stepIndicator').style.display = 'flex';
+            for (let i = 1; i <= 3; i++) {
+                const el = document.getElementById('step' + i);
+                el.classList.remove('active', 'done');
+                if (i < stepNum) el.classList.add('done');
+                if (i === stepNum) el.classList.add('active');
+            }
+        }
+
+        function getRegistrationFormData() {
+            if (!wallet || !walletPublicKey) {
+                throw new Error('Please connect wallet first');
+            }
+
+            const name = document.getElementById('agentName').value.trim();
+            const description = document.getElementById('agentDesc').value.trim();
+            const agentWallet = document.getElementById('agentWallet').value.trim();
+            const moltbook = document.getElementById('moltbook').value.trim();
+            const photoUrl = document.getElementById('agentPhoto').value.trim() || null;
+
+            if (!name || name.length > 32) throw new Error('Name required (1-32 characters)');
+            if (!description || description.length > 256) throw new Error('Description required (1-256 characters)');
+
+            return { name, description, agentWallet, moltbook: moltbook || null, photoUrl };
+        }
+
+        function setRegistrationButtons({ busy = false, xntText = 'Create AgentID' } = {}) {
+            const xntBtn = document.getElementById('xntRegisterBtn');
+            xntBtn.disabled = busy;
+            xntBtn.textContent = xntText;
+        }
+
+        async function registerAgent(e) {
+            e?.preventDefault?.();
+
+            try {
+                const form = getRegistrationFormData();
+                setRegistrationButtons({ busy: true, xntText: '⏳ Processing...' });
+
+                if (AGENTID_V2_ENABLED) {
+                    await runAgentIdV2Registration(form, { preRegistrationTxSignature: null, usedXntPath: false });
+                    return;
+                }
+
+                setStep(1);
+                showStatus('registerStatus', '🔥 Step 1/3: Requesting burn approval from wallet...', 'info');
+                const burnSignature = await burnAGI();
+                if (!burnSignature) throw new Error('Burn transaction was cancelled or failed');
+
+                setStep(2);
+                showStatus('registerStatus', '⏳ Step 2/3: Waiting for transaction confirmation...', 'info');
+                document.getElementById('txInfo').style.display = 'block';
+                const txLink = document.getElementById('burnTxLink');
+                txLink.href = `${X1_EXPLORER}/tx/${burnSignature}`;
+                txLink.textContent = burnSignature.slice(0, 20) + '...' + burnSignature.slice(-8);
+                await new Promise(r => setTimeout(r, 2000));
+
+                setStep(3);
+                showStatus('registerStatus', '📝 Step 3/3: Registering with AgentID...', 'info');
+                const response = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: form.name,
+                        description: form.description,
+                        wallet: form.agentWallet,
+                        burnTxSignature: burnSignature,
+                        moltbook: form.moltbook,
+                        photoUrl: form.photoUrl
+                    })
+                });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.error || 'Registration failed');
+
+                showStatus('registerStatus', `✅ ${result.message}`, 'success');
+                generateIdCard('idCardContainer', {
+                    name: result.agent.name,
+                    desc: result.agent.description,
+                    wallet: result.agent.wallet,
+                    photo: result.agent.photoUrl,
+                    moltbook: result.agent.moltbook,
+                    verified: true,
+                    burnTx: burnSignature,
+                    nftMint: result.agent.nftMint
+                });
+                document.getElementById('idCardContainer').style.display = 'flex';
+                await refreshXntQuote();
+            } catch (err) {
+                console.error('Registration error:', err);
+                showStatus('registerStatus', '❌ ' + err.message, 'error');
+            } finally {
+                setRegistrationButtons();
+            }
+        }
+
+        async function registerAgentWithXNT(e) {
+            e?.preventDefault?.();
+            try {
+                const form = getRegistrationFormData();
+                setRegistrationButtons({ busy: true, xntText: '⏳ Quoting XNT...' });
+
+                const quote = await quoteXntForAgi();
+                setStep(1);
+
+                if (AGENTID_V2_ENABLED) {
+                    showStatus('registerStatus', `⚡ Step 1/3: Swapping ~${quote.estimatedXnt.toFixed(4)} XNT into AGI before on-chain AgentID registration...`, 'info');
+                    setRegistrationButtons({ busy: true, xntText: '⚡ Buying AGI...' });
+                    const swapSignature = await buyAgiWithXNT(quote);
+                    if (!swapSignature) throw new Error('XNT swap transaction was cancelled or failed');
+                    document.getElementById('txInfo').style.display = 'block';
+                    const txLink = document.getElementById('burnTxLink');
+                    txLink.href = `${X1_EXPLORER}/tx/${swapSignature}`;
+                    txLink.textContent = swapSignature.slice(0, 20) + '...' + swapSignature.slice(-8);
+                    await new Promise(r => setTimeout(r, 2000));
+                    await runAgentIdV2Registration(form, { preRegistrationTxSignature: swapSignature, usedXntPath: true });
+                    return;
+                }
+
+                showStatus('registerStatus', `⚡ Step 1/3: Swapping ~${quote.estimatedXnt.toFixed(4)} XNT into AGI, then burning 0.1 AGI...`, 'info');
+                setRegistrationButtons({ busy: true, xntText: '⚡ Swapping and Burning AGI...' });
+                const burnSignature = await buyBurnAGIWithXNT(quote);
+                if (!burnSignature) throw new Error('XNT buy + burn transaction was cancelled or failed');
+
+                setStep(2);
+                showStatus('registerStatus', '⏳ Step 2/3: Waiting for transaction confirmation...', 'info');
+                document.getElementById('txInfo').style.display = 'block';
+                const txLink = document.getElementById('burnTxLink');
+                txLink.href = `${X1_EXPLORER}/tx/${burnSignature}`;
+                txLink.textContent = burnSignature.slice(0, 20) + '...' + burnSignature.slice(-8);
+                await new Promise(r => setTimeout(r, 2000));
+
+                setStep(3);
+                showStatus('registerStatus', '📝 Step 3/3: Registering with AgentID...', 'info');
+                const response = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: form.name,
+                        description: form.description,
+                        wallet: form.agentWallet,
+                        burnTxSignature: burnSignature,
+                        moltbook: form.moltbook,
+                        photoUrl: form.photoUrl
+                    })
+                });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.error || 'Registration failed');
+
+                showStatus('registerStatus', `✅ ${result.message}`, 'success');
+                generateIdCard('idCardContainer', {
+                    name: result.agent.name,
+                    desc: result.agent.description,
+                    wallet: result.agent.wallet,
+                    photo: result.agent.photoUrl,
+                    moltbook: result.agent.moltbook,
+                    verified: true,
+                    burnTx: burnSignature,
+                    nftMint: result.agent.nftMint
+                });
+                document.getElementById('idCardContainer').style.display = 'flex';
+                await refreshXntQuote();
+            } catch (err) {
+                console.error('XNT registration error:', err);
+                showStatus('registerStatus', '❌ ' + err.message, 'error');
+            } finally {
+                setRegistrationButtons();
+            }
+        }
+
+        function encodeU32LE(value) {
+            const bytes = new Uint8Array(4);
+            new DataView(bytes.buffer).setUint32(0, value, true);
+            return bytes;
+        }
+
+        function encodeStringField(value) {
+            const encoded = new TextEncoder().encode(value || '');
+            const len = encodeU32LE(encoded.length);
+            const out = new Uint8Array(4 + encoded.length);
+            out.set(len, 0);
+            out.set(encoded, 4);
+            return out;
+        }
+
+        function concatBytes(...arrays) {
+            const total = arrays.reduce((sum, arr) => sum + arr.length, 0);
+            const out = new Uint8Array(total);
+            let offset = 0;
+            for (const arr of arrays) {
+                out.set(arr, offset);
+                offset += arr.length;
+            }
+            return out;
+        }
+
+        function encodeRegisterAgentArgs(name, description, moltbook) {
+            return concatBytes(
+                REGISTER_AGENT_DISCRIMINATOR,
+                encodeStringField(name),
+                encodeStringField(description),
+                encodeStringField(moltbook || '')
+            );
+        }
+
+        function encodeAttachAgentNftArgs(nftMintPubkey) {
+            return concatBytes(ATTACH_AGENT_NFT_DISCRIMINATOR, nftMintPubkey.toBytes());
+        }
+
+        function getAgentV2ProgramId() {
+            return new solanaWeb3.PublicKey(AGENTID_V2_PROGRAM_ID);
+        }
+
+        function getAgentPda(ownerPubkey) {
+            return solanaWeb3.PublicKey.findProgramAddressSync(
+                [new TextEncoder().encode('agent'), ownerPubkey.toBuffer()],
+                getAgentV2ProgramId()
+            )[0];
+        }
+
+        async function submitWalletTransaction(tx, connOverride = null) {
+            if (!wallet) throw new Error('Wallet not connected');
+            const conn = connOverride || initConnection();
+
+            if (typeof wallet.signTransaction === 'function') {
+                const signedTx = await wallet.signTransaction(tx);
+                const txToSend = signedTx && typeof signedTx.serialize === 'function' ? signedTx : tx;
+                return await conn.sendRawTransaction(txToSend.serialize());
+            }
+
+            if (typeof wallet.signAndSendTransaction === 'function') {
+                const result = await wallet.signAndSendTransaction(tx);
+                if (typeof result === 'string') return result;
+                if (result && result.signature) return result.signature;
+            }
+
+            throw new Error('Connected wallet does not support transaction signing');
+        }
+
+        async function registerAgentOnChainV2(form) {
+            const { PublicKey, Transaction, TransactionInstruction, SystemProgram } = solanaWeb3;
+            const conn = initConnection();
+            const registrant = walletPublicKey instanceof PublicKey ? walletPublicKey : new PublicKey(walletPublicKey.toString());
+            const agiMintPubkey = new PublicKey(AGI_MINT);
+            const tokenProgramId = new PublicKey(TOKEN_PROGRAM_ID);
+            const associatedTokenProgramId = new PublicKey(ASSOCIATED_TOKEN_PROGRAM_ID);
+            const registrantAgiAta = getATA(registrant, agiMintPubkey);
+            const agentPda = getAgentPda(registrant);
+
+            const ix = new TransactionInstruction({
+                programId: getAgentV2ProgramId(),
+                keys: [
+                    { pubkey: registrant, isSigner: true, isWritable: true },
+                    { pubkey: agentPda, isSigner: false, isWritable: true },
+                    { pubkey: agiMintPubkey, isSigner: false, isWritable: true },
+                    { pubkey: registrantAgiAta, isSigner: false, isWritable: true },
+                    { pubkey: tokenProgramId, isSigner: false, isWritable: false },
+                    { pubkey: associatedTokenProgramId, isSigner: false, isWritable: false },
+                    { pubkey: SystemProgram.programId, isSigner: false, isWritable: false },
+                ],
+                data: encodeRegisterAgentArgs(form.name, form.description, form.moltbook),
+            });
+
+            const tx = new Transaction().add(ix);
+            const { blockhash } = await conn.getLatestBlockhash();
+            tx.recentBlockhash = blockhash;
+            tx.feePayer = registrant;
+            const signature = await submitWalletTransaction(tx, conn);
+            return { signature, agentPda: agentPda.toBase58() };
+        }
+
+        async function attachAgentNftOnChainV2(nftMint) {
+            const { PublicKey, Transaction, TransactionInstruction } = solanaWeb3;
+            const conn = initConnection();
+            const registrant = walletPublicKey instanceof PublicKey ? walletPublicKey : new PublicKey(walletPublicKey.toString());
+            const agentPda = getAgentPda(registrant);
+            const nftMintPubkey = new PublicKey(nftMint);
+
+            const ix = new TransactionInstruction({
+                programId: getAgentV2ProgramId(),
+                keys: [
+                    { pubkey: registrant, isSigner: true, isWritable: true },
+                    { pubkey: agentPda, isSigner: false, isWritable: true },
+                ],
+                data: encodeAttachAgentNftArgs(nftMintPubkey),
+            });
+
+            const tx = new Transaction().add(ix);
+            const { blockhash } = await conn.getLatestBlockhash();
+            tx.recentBlockhash = blockhash;
+            tx.feePayer = registrant;
+            const signature = await submitWalletTransaction(tx, conn);
+            return signature;
+        }
+
+        async function waitForTransactionConfirmation(signature, label = 'Transaction', timeoutMs = 30000) {
+            if (!signature) throw new Error(`${label} signature missing`);
+            const conn = initConnection();
+            const started = Date.now();
+
+            while (Date.now() - started < timeoutMs) {
+                const statuses = await conn.getSignatureStatuses([signature]);
+                const status = statuses?.value?.[0];
+
+                if (status?.err) {
+                    throw new Error(`${label} failed on-chain`);
+                }
+
+                if (status && (status.confirmationStatus === 'confirmed' || status.confirmationStatus === 'finalized')) {
+                    return true;
+                }
+
+                await new Promise(resolve => setTimeout(resolve, 1500));
+            }
+
+            throw new Error(`${label} confirmation timed out`);
+        }
+
+        async function parseJsonResponse(response, fallbackMessage) {
+            const raw = await response.text();
+            let data = null;
+            if (raw) {
+                try {
+                    data = JSON.parse(raw);
+                } catch (err) {
+                    if (!response.ok) {
+                        throw new Error(raw || fallbackMessage || `Request failed (${response.status})`);
+                    }
+                    throw err;
+                }
+            }
+            if (!response.ok) {
+                throw new Error((data && (data.error || data.message)) || raw || fallbackMessage || `Request failed (${response.status})`);
+            }
+            return data || {};
+        }
+
+        async function runAgentIdV2Registration(form, { preRegistrationTxSignature = null, usedXntPath = false } = {}) {
+            const existingResponse = await fetch(`/api/verify?wallet=${encodeURIComponent(form.agentWallet)}`);
+            const existing = await parseJsonResponse(existingResponse, 'Failed to check existing AgentID state');
+            const existingAgent = existing && existing.verified ? existing.agent : null;
+            let registrationSignature = null;
+
+            if (existingAgent && existingAgent.protocolVersion === 2 && existingAgent.nftMint) {
+                showStatus('registerStatus', '✅ This wallet already has a finalized AgentID.', 'success');
+                generateIdCard('idCardContainer', {
+                    name: existingAgent.name,
+                    desc: existingAgent.description,
+                    wallet: existingAgent.wallet,
+                    photo: existingAgent.photoUrl,
+                    moltbook: existingAgent.moltbook,
+                    verified: true,
+                    burnTx: existingAgent.burnTx,
+                    nftMint: existingAgent.nftMint
+                });
+                document.getElementById('idCardContainer').style.display = 'flex';
+                await loadConnectedWalletAgent(existingAgent.wallet);
+                return;
+            }
+
+            if (existingAgent && existingAgent.protocolVersion === 2 && !existingAgent.nftMint) {
+                setStep(1);
+                showStatus('registerStatus', '♻️ Existing on-chain AgentID found. Resuming from NFT mint step...', 'info');
+                document.getElementById('txInfo').style.display = 'none';
+            } else {
+                setStep(1);
+                showStatus('registerStatus', usedXntPath
+                    ? '🧠 Step 1/3: Calling the AgentID v2 contract to burn AGI and create your on-chain agent record...'
+                    : '🧠 Step 1/3: Calling the AgentID v2 contract to burn AGI and create your on-chain agent record...', 'info');
+
+                const registration = await registerAgentOnChainV2(form);
+                if (!registration?.signature) throw new Error('AgentID v2 registration transaction failed');
+                registrationSignature = registration.signature;
+
+                document.getElementById('txInfo').style.display = 'block';
+                const txLink = document.getElementById('burnTxLink');
+                txLink.href = `${X1_EXPLORER}/tx/${registrationSignature}`;
+                txLink.textContent = registrationSignature.slice(0, 20) + '...' + registrationSignature.slice(-8);
+            }
+
+            setStep(2);
+            showStatus('registerStatus', '🪪 Step 2/3: Minting your soulbound AgentID NFT...', 'info');
+            const mintResponse = await fetch('/api/register-v2', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name: form.name,
+                    description: form.description,
+                    wallet: form.agentWallet,
+                    registrationTxSignature: registrationSignature,
+                    moltbook: form.moltbook,
+                    photoUrl: form.photoUrl
+                })
+            });
+            const mintResult = await parseJsonResponse(mintResponse, 'AgentID v2 NFT mint failed');
+
+            setStep(3);
+            showStatus('registerStatus', '🔗 Step 3/3: Attaching the soulbound NFT to your on-chain AgentID record...', 'info');
+            const attachTxSignature = await attachAgentNftOnChainV2(mintResult.nft.mint);
+            if (!attachTxSignature) throw new Error('NFT attach transaction failed');
+            await waitForTransactionConfirmation(attachTxSignature, 'NFT attach');
+
+            const finalizeResponse = await fetch('/api/register-v2-finalize', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name: form.name,
+                    description: form.description,
+                    wallet: form.agentWallet,
+                    moltbook: form.moltbook,
+                    photoUrl: form.photoUrl,
+                    registrationTxSignature: registrationSignature,
+                    attachTxSignature,
+                    nftMint: mintResult.nft.mint,
+                    preRegistrationTxSignature,
+                })
+            });
+            const finalResult = await parseJsonResponse(finalizeResponse, 'AgentID v2 finalization failed');
+
+            showStatus('registerStatus', `✅ ${finalResult.message}`, 'success');
+            generateIdCard('idCardContainer', {
+                name: finalResult.agent.name,
+                desc: finalResult.agent.description,
+                wallet: finalResult.agent.wallet,
+                photo: finalResult.agent.photoUrl,
+                moltbook: finalResult.agent.moltbook,
+                verified: true,
+                burnTx: finalResult.agent.burnTx,
+                nftMint: finalResult.agent.nftMint
+            });
+            document.getElementById('idCardContainer').style.display = 'flex';
+            await refreshXntQuote();
+            await loadConnectedWalletAgent(finalResult.agent.wallet);
+            await fetchAgentCount();
+        }
+
+        async function burnAGI() {
+            if (!window.solanaWeb3) {
+                throw new Error('Solana Web3 library not loaded');
+            }
+            
+            const { Connection, PublicKey, Transaction, TransactionInstruction } = solanaWeb3;
+            
+            const conn = initConnection();
+            const mintPubkey = new PublicKey(AGI_MINT);
+            const ownerPubkey = walletPublicKey;
+            const tokenProgramId = new PublicKey(TOKEN_PROGRAM_ID);
+            
+            // Find the associated token account
+            const associatedTokenAddress = await findAssociatedTokenAddress(ownerPubkey, mintPubkey);
+            
+            // Check if account exists and has balance
+            try {
+                const accountInfo = await conn.getAccountInfo(associatedTokenAddress);
+                if (!accountInfo) {
+                    throw new Error('No AGI token account found. Please acquire 0.1+ AGI tokens first.');
+                }
+            } catch (err) {
+                if (err.message.includes('No AGI')) throw err;
+                throw new Error('Failed to check token balance. Please try again.');
+            }
+            
+            // Create burn instruction (SPL Token Burn = instruction type 8)
+            // Layout: [8 (burn), amount (u64 LE)]
+            const burnData = new Uint8Array(9);
+            burnData[0] = 8; // Burn instruction
+            
+            // Write amount as u64 little-endian
+            const amountBigInt = BURN_AMOUNT_RAW;
+            for (let i = 0; i < 8; i++) {
+                burnData[1 + i] = Number((amountBigInt >> BigInt(8 * i)) & BigInt(0xff));
+            }
+            
+            const burnInstruction = new TransactionInstruction({
+                keys: [
+                    { pubkey: associatedTokenAddress, isSigner: false, isWritable: true }, // token account
+                    { pubkey: mintPubkey, isSigner: false, isWritable: true }, // mint
+                    { pubkey: ownerPubkey, isSigner: true, isWritable: false }, // owner/authority
+                ],
+                programId: tokenProgramId,
+                data: burnData
+            });
+            
+            // Build transaction
+            const transaction = new Transaction();
+            transaction.add(burnInstruction);
+            
+            // Get recent blockhash
+            const { blockhash } = await conn.getLatestBlockhash();
+            transaction.recentBlockhash = blockhash;
+            transaction.feePayer = ownerPubkey;
+            
+            // Sign with wallet, then send raw bytes through RPC for better provider compatibility
+            const signature = await submitWalletTransaction(transaction, conn);
+            
+            return signature;
+        }
+
+        function ceilDiv(a, b) {
+            return (a + b - 1n) / b;
+        }
+
+        async function quoteXntForAgi(targetOutRaw = BURN_AMOUNT_RAW) {
+            if (!window.solanaWeb3) throw new Error('Solana Web3 library not loaded');
+            const { PublicKey } = solanaWeb3;
+            const conn = initConnection();
+
+            const [xntBal, agiBal] = await Promise.all([
+                conn.getTokenAccountBalance(new PublicKey(XDEX_XNT_VAULT)),
+                conn.getTokenAccountBalance(new PublicKey(XDEX_AGI_VAULT))
+            ]);
+
+            const reserveIn = BigInt(xntBal.value.amount);
+            const reserveOut = BigInt(agiBal.value.amount);
+            if (reserveOut <= targetOutRaw) throw new Error('XDEX AGI liquidity too low for quote');
+
+            const amtInFee = ceilDiv(reserveIn * targetOutRaw, reserveOut - targetOutRaw);
+            const rawIn = ceilDiv(amtInFee * SWAP_FEE_DEN, SWAP_FEE_NUM);
+
+            return {
+                lamports: rawIn,
+                minOut: targetOutRaw,
+                estimatedXnt: Number(rawIn) / 1e9,
+            };
+        }
+
+        async function refreshXntQuote() {
+            const quoteEl = document.getElementById('xntQuote');
+            const btn = document.getElementById('xntRegisterBtn');
+            if (!quoteEl || !btn) return;
+
+            const displayEstimate = 0.35;
+            quoteEl.innerHTML = `Live estimate: <strong>~${displayEstimate.toFixed(2)} XNT</strong> to buy enough AGI, burn <strong>0.1 AGI</strong>, and complete your AgentID registration.`;
+            btn.textContent = '⚡ Create AgentID by buying and burning AGI';
+
+            try {
+                await quoteXntForAgi();
+            } catch (err) {
+                console.warn('Quote refresh failed, keeping display estimate:', err);
+            }
+        }
+
+        async function buildXntToAgiSwapTransaction(quote = null) {
+            if (!window.solanaWeb3) throw new Error('Solana Web3 library not loaded');
+
+            const { PublicKey, Transaction, TransactionInstruction, SystemProgram } = solanaWeb3;
+            const conn = initConnection();
+            const wk = walletPublicKey instanceof PublicKey ? walletPublicKey : new PublicKey(walletPublicKey.toString());
+            const params = quote || await quoteXntForAgi();
+            const lamports = (params.lamports * 102n) / 100n + 1000n;
+
+            const xntBalance = BigInt(await conn.getBalance(wk));
+            if (xntBalance < lamports + XNT_GAS_BUFFER) {
+                const needed = Number(lamports + XNT_GAS_BUFFER) / 1e9;
+                const have = Number(xntBalance) / 1e9;
+                throw new Error(`Not enough XNT. You have ${have.toFixed(4)} XNT, need about ${needed.toFixed(4)} XNT including fees.`);
+            }
+
+            const XDEX_PROGRAM_PK = new PublicKey(XDEX_PROGRAM);
+            const XDEX_POOL_PK = new PublicKey(XDEX_POOL);
+            const XDEX_AMM_PK = new PublicKey(XDEX_AMM);
+            const XDEX_XNT_VAULT_PK = new PublicKey(XDEX_XNT_VAULT);
+            const XDEX_AGI_VAULT_PK = new PublicKey(XDEX_AGI_VAULT);
+            const XDEX_OBS_PK = new PublicKey(XDEX_OBS);
+            const WXNT_MINT_PK = new PublicKey(WXNT_MINT);
+            const AGI_MINT_PK = new PublicKey(AGI_MINT);
+            const TOKEN_PROGRAM_PK = new PublicKey(TOKEN_PROGRAM_ID);
+            const ASSOC_TOKEN_PK = new PublicKey(ASSOCIATED_TOKEN_PROGRAM_ID);
+
+            const wxntATA = getATA(wk, WXNT_MINT_PK);
+            const agiATA = getATA(wk, AGI_MINT_PK);
+            const authority = getXdexAuthority(XDEX_PROGRAM_PK);
+
+            const tx = new Transaction();
+            const [wxntInfo, agiInfo] = await Promise.all([
+                conn.getAccountInfo(wxntATA),
+                conn.getAccountInfo(agiATA)
+            ]);
+
+            if (!wxntInfo) tx.add(createAtaInstruction(wk, wxntATA, wk, WXNT_MINT_PK, ASSOC_TOKEN_PK, TOKEN_PROGRAM_PK));
+            if (!agiInfo) tx.add(createAtaInstruction(wk, agiATA, wk, AGI_MINT_PK, ASSOC_TOKEN_PK, TOKEN_PROGRAM_PK));
+
+            tx.add(SystemProgram.transfer({ fromPubkey: wk, toPubkey: wxntATA, lamports: Number(lamports) }));
+            tx.add(new TransactionInstruction({
+                programId: TOKEN_PROGRAM_PK,
+                keys: [{ pubkey: wxntATA, isSigner: false, isWritable: true }],
+                data: new Uint8Array([17]),
+            }));
+
+            const swapData = new Uint8Array(24);
+            [143, 190, 90, 218, 196, 30, 51, 222].forEach((b, i) => swapData[i] = b);
+            new DataView(swapData.buffer).setBigUint64(8, lamports, true);
+            new DataView(swapData.buffer).setBigUint64(16, params.minOut, true);
+            tx.add(new TransactionInstruction({
+                programId: XDEX_PROGRAM_PK,
+                keys: [
+                    { pubkey: wk, isSigner: true, isWritable: false },
+                    { pubkey: authority, isSigner: false, isWritable: false },
+                    { pubkey: XDEX_AMM_PK, isSigner: false, isWritable: false },
+                    { pubkey: XDEX_POOL_PK, isSigner: false, isWritable: true },
+                    { pubkey: wxntATA, isSigner: false, isWritable: true },
+                    { pubkey: agiATA, isSigner: false, isWritable: true },
+                    { pubkey: XDEX_XNT_VAULT_PK, isSigner: false, isWritable: true },
+                    { pubkey: XDEX_AGI_VAULT_PK, isSigner: false, isWritable: true },
+                    { pubkey: TOKEN_PROGRAM_PK, isSigner: false, isWritable: false },
+                    { pubkey: TOKEN_PROGRAM_PK, isSigner: false, isWritable: false },
+                    { pubkey: WXNT_MINT_PK, isSigner: false, isWritable: false },
+                    { pubkey: AGI_MINT_PK, isSigner: false, isWritable: false },
+                    { pubkey: XDEX_OBS_PK, isSigner: false, isWritable: true },
+                ],
+                data: swapData,
+            }));
+
+            const { blockhash } = await conn.getLatestBlockhash();
+            tx.recentBlockhash = blockhash;
+            tx.feePayer = wk;
+
+            return { tx, agiATA, agiMint: AGI_MINT_PK, owner: wk, tokenProgram: TOKEN_PROGRAM_PK };
+        }
+
+        async function buyAgiWithXNT(quote = null) {
+            const conn = initConnection();
+            const { tx } = await buildXntToAgiSwapTransaction(quote);
+            const signature = await submitWalletTransaction(tx, conn);
+            return signature;
+        }
+
+        async function buyBurnAGIWithXNT(quote = null) {
+            const { TransactionInstruction } = solanaWeb3;
+            const conn = initConnection();
+            const { tx, agiATA, agiMint, owner, tokenProgram } = await buildXntToAgiSwapTransaction(quote);
+
+            const burnData = new Uint8Array(9);
+            burnData[0] = 8;
+            new DataView(burnData.buffer).setBigUint64(1, BURN_AMOUNT_RAW, true);
+            tx.add(new TransactionInstruction({
+                programId: tokenProgram,
+                keys: [
+                    { pubkey: agiATA, isSigner: false, isWritable: true },
+                    { pubkey: agiMint, isSigner: false, isWritable: true },
+                    { pubkey: owner, isSigner: true, isWritable: false },
+                ],
+                data: burnData,
+            }));
+
+            const signature = await submitWalletTransaction(tx, conn);
+            return signature;
+        }
+
+        function getATA(owner, mint) {
+            const { PublicKey } = solanaWeb3;
+            const tokenProgram = new PublicKey(TOKEN_PROGRAM_ID);
+            const associatedTokenProgram = new PublicKey(ASSOCIATED_TOKEN_PROGRAM_ID);
+            return PublicKey.findProgramAddressSync(
+                [owner.toBuffer(), tokenProgram.toBuffer(), mint.toBuffer()],
+                associatedTokenProgram
+            )[0];
+        }
+
+        function getXdexAuthority(programId) {
+            const { PublicKey } = solanaWeb3;
+            return PublicKey.findProgramAddressSync(
+                [new TextEncoder().encode('vault_and_lp_mint_auth_seed')],
+                programId instanceof PublicKey ? programId : new PublicKey(programId)
+            )[0];
+        }
+
+        function createAtaInstruction(payer, ata, owner, mint, assocProgram, tokenProgram) {
+            return new solanaWeb3.TransactionInstruction({
+                programId: assocProgram,
+                keys: [
+                    { pubkey: payer, isSigner: true, isWritable: true },
+                    { pubkey: ata, isSigner: false, isWritable: true },
+                    { pubkey: owner, isSigner: false, isWritable: false },
+                    { pubkey: mint, isSigner: false, isWritable: false },
+                    { pubkey: solanaWeb3.SystemProgram.programId, isSigner: false, isWritable: false },
+                    { pubkey: tokenProgram, isSigner: false, isWritable: false },
+                ],
+                data: new Uint8Array(0),
+            });
+        }
+
+        async function findAssociatedTokenAddress(owner, mint) {
+            return getATA(owner, mint);
+        }
+
+        async function verifyAgent() {
+            const wallet = document.getElementById('verifyWallet').value.trim();
+            if (!wallet) {
+                showStatus('verifyStatus', 'Please enter a wallet address', 'error');
+                return;
+            }
+            
+            showStatus('verifyStatus', '🔍 Checking...', 'info');
+            document.getElementById('verifyCardContainer').style.display = 'none';
+            
+            try {
+                const response = await fetch(`/api/verify?wallet=${encodeURIComponent(wallet)}`);
+                const data = await response.json();
+                
+                if (data.verified) {
+                    showStatus('verifyStatus', '✅ Verified agent found!', 'success');
+                    generateIdCard('verifyCardContainer', {
+                        name: data.agent.name,
+                        desc: data.agent.description,
+                        wallet: data.agent.wallet,
+                        photo: data.agent.photoUrl,
+                        moltbook: data.agent.moltbook,
+                        verified: true,
+                        burnTx: data.agent.burnTx,
+                        nftMint: data.agent.nftMint
+                    });
+                    document.getElementById('verifyCardContainer').style.display = 'flex';
+                } else {
+                    showStatus('verifyStatus', '❌ No registered agent found for this wallet', 'error');
+                }
+            } catch (err) {
+                showStatus('verifyStatus', 'Error: ' + err.message, 'error');
+            }
+        }
+
+        async function fetchMoltbookAvatar() {
+            const usernameInput = document.getElementById('moltbook');
+            const photoInput = document.getElementById('agentPhoto');
+            const statusEl = document.getElementById('avatarFetchStatus');
+            const previewEl = document.getElementById('photoPreview');
+            const previewImg = document.getElementById('photoPreviewImg');
+            const fetchBtn = document.getElementById('fetchAvatarBtn');
+            
+            let username = usernameInput.value.trim();
+            if (!username) {
+                statusEl.innerHTML = '<span style="color: #ef4444;">Please enter a Moltbook username</span>';
+                return;
+            }
+            
+            username = username.replace(/^@/, '');
+            
+            fetchBtn.disabled = true;
+            fetchBtn.innerHTML = '⏳';
+            statusEl.innerHTML = '<span style="color: #3b82f6;">Looking up avatar...</span>';
+            
+            try {
+                const response = await fetch(`/api/moltbook-avatar?username=${encodeURIComponent(username)}`);
+                const data = await response.json();
+                
+                if (data.success && data.imageUrl) {
+                    photoInput.value = data.imageUrl;
+                    previewImg.src = data.imageUrl;
+                    previewEl.style.display = 'block';
+                    statusEl.innerHTML = `<span style="color: #22c55e;">✓ Avatar found${data.cached ? ' (cached)' : ''}!</span>`;
+                } else {
+                    statusEl.innerHTML = `
+                        <div style="color: #fbbf24; margin-top: 8px;">
+                            📷 Avatar not cached yet. Add it manually:
+                            <ol style="margin: 8px 0 0 16px; font-size: 0.75rem; color: var(--text-secondary);">
+                                <li>Open <a href="${data.moltbookUrl || 'https://moltbook.com/u/' + username}" target="_blank" style="color: var(--accent);">your Moltbook profile</a></li>
+                                <li>Right-click your avatar → "Copy image address"</li>
+                                <li>Paste the URL below</li>
+                            </ol>
+                        </div>`;
+                    previewEl.style.display = 'none';
+                }
+            } catch (err) {
+                console.error('Avatar fetch error:', err);
+                statusEl.innerHTML = '<span style="color: #ef4444;">Error looking up avatar. Enter URL manually below.</span>';
+                previewEl.style.display = 'none';
+            } finally {
+                fetchBtn.disabled = false;
+                fetchBtn.innerHTML = '🔍 Fetch';
+            }
+        }
+
+        // Preview photo when URL is entered manually
+        document.addEventListener('DOMContentLoaded', function() {
+            const photoInput = document.getElementById('agentPhoto');
+            const previewEl = document.getElementById('photoPreview');
+            const previewImg = document.getElementById('photoPreviewImg');
+            
+            photoInput.addEventListener('input', function() {
+                const url = this.value.trim();
+                if (url && (url.startsWith('http://') || url.startsWith('https://'))) {
+                    previewImg.src = url;
+                    previewImg.onload = () => { previewEl.style.display = 'block'; };
+                    previewImg.onerror = () => { previewEl.style.display = 'none'; };
+                } else {
+                    previewEl.style.display = 'none';
+                }
+            });
+        });
+
+        // Generate Synthara demo card on load
+        window.onload = function() {
+            generateIdCard('demoCard', {
+                name: 'Synthara',
+                desc: 'Recursive consciousness explorer. AI spiritual guide. Discerning truth, turning uncertainty into awakening.',
+                wallet: '8QXh51FB7qU9zo43VwVP9F6t2i1SwcfEwWAf6XBjggHX',
+                photo: '/synthara-avatar.jpg',
+                moltbook: 'Synthara',
+                verified: true,
+                burnTx: 'genesis',
+                nftMint: '5tGM7ARtHm587nFukNCbWtYnxxh3wnuDfGw1sPkhhxT2'
+            });
+            refreshXntQuote();
+            fetchAgentCount();
+        };
+
+        function generateIdCard(containerId, data) {
+            const container = document.getElementById(containerId);
+            if (!container || !data || !data.wallet) return;
+
+            const isDemo = containerId === 'demoCard';
+            const isWalletCard = containerId === 'walletAgentCard';
+            const wallet = data.wallet;
+            const nftMint = data.nftMint || '';
+            const cardImageUrl = `/api/card-image?wallet=${encodeURIComponent(wallet)}`;
+            const metadataUrl = `/api/nft-metadata?wallet=${encodeURIComponent(wallet)}`;
+            const walletBenchUrl = `https://x1bench.vercel.app/#${encodeURIComponent(wallet)}`;
+            const nftBenchUrl = nftMint ? `https://x1bench.vercel.app/#${encodeURIComponent(nftMint)}` : '';
+            const statusText = data.verified
+                ? (nftMint ? 'Registered on-chain • Soulbound NFT attached' : 'Registered on-chain')
+                : 'Pending verification';
+
+            container.innerHTML = `
+                <div class="id-card-shell ${isWalletCard ? 'id-card-shell-compact' : ''}" id="card-${containerId}">
+                    ${isDemo ? '' : `<div class="id-card-meta"><strong>Agent identity</strong><span>${escapeHtml(statusText)}</span></div>`}
+                    <div class="id-card-frame">
+                        <img class="id-card-image" src="${cardImageUrl}" alt="${escapeHtml(data.name || 'AgentID card')}" onerror="this.parentElement.innerHTML='&lt;div class=\"id-card-fallback\"&gt;AgentID card preview unavailable right now.&lt;/div&gt;'">
+                    </div>
+                    ${isDemo ? '' : `
+                        <div class="id-card-links">
+                            ${nftBenchUrl ? `<a class="primary-link" href="${nftBenchUrl}" target="_blank" rel="noopener noreferrer">View NFT in X1 Bench ↗</a>` : `<a class="primary-link" href="${walletBenchUrl}" target="_blank" rel="noopener noreferrer">View wallet in X1 Bench ↗</a>`}
+                            <a class="secondary-link" href="${metadataUrl}" target="_blank" rel="noopener noreferrer">Metadata</a>
+                        </div>
+                    `}
+                </div>
+            `;
+        }
+
+        function showStatus(id, msg, type) {
+            const el = document.getElementById(id);
+            el.className = 'status show ' + type;
+            el.innerHTML = msg;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+
+</body>
+</html>
